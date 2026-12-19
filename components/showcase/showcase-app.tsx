@@ -76,9 +76,21 @@ const CheckboxPage = lazyPage(
   () => import("@/components/showcase/pages/checkbox-page"),
   "CheckboxPage",
 );
+const CollapsiblePage = lazyPage(
+  () => import("@/components/showcase/pages/collapsible-page"),
+  "CollapsiblePage",
+);
+const DialogPage = lazyPage(
+  () => import("@/components/showcase/pages/dialog-page"),
+  "DialogPage",
+);
 const DropdownMenuPage = lazyPage(
   () => import("@/components/showcase/pages/dropdown-menu-page"),
   "DropdownMenuPage",
+);
+const EmptyStatePage = lazyPage(
+  () => import("@/components/showcase/pages/empty-state-page"),
+  "EmptyStatePage",
 );
 const FieldLabelPage = lazyPage(
   () => import("@/components/showcase/pages/field-label-page"),
@@ -91,6 +103,10 @@ const IconButtonPage = lazyPage(
 const InputPage = lazyPage(
   () => import("@/components/showcase/pages/input-page"),
   "InputPage",
+);
+const PopoverPage = lazyPage(
+  () => import("@/components/showcase/pages/popover-page"),
+  "PopoverPage",
 );
 const SelectPage = lazyPage(
   () => import("@/components/showcase/pages/select-page"),
@@ -120,6 +136,10 @@ const SwitchPage = lazyPage(
   () => import("@/components/showcase/pages/switch-page"),
   "SwitchPage",
 );
+const TabsPage = lazyPage(
+  () => import("@/components/showcase/pages/tabs-page"),
+  "TabsPage",
+);
 const TooltipPage = lazyPage(
   () => import("@/components/showcase/pages/tooltip-page"),
   "TooltipPage",
@@ -137,10 +157,14 @@ const PAGES: ShowcasePageDef[] = [
   { id: "button", label: "Button", description: "Variants & sizes", section: "components", component: ButtonPage },
   { id: "button-group", label: "Button Group", description: "Segmented actions", section: "components", component: ButtonGroupPage },
   { id: "checkbox", label: "Checkbox", description: "Square & circle toggles", section: "components", component: CheckboxPage },
+  { id: "collapsible", label: "Collapsible", description: "Expandable disclosure regions", section: "components", component: CollapsiblePage },
+  { id: "dialog", label: "Dialog", description: "Modal, alert, and confirm dialogs", section: "components", component: DialogPage },
   { id: "dropdown-menu", label: "Dropdown Menu", description: "Radix-based menu", section: "components", component: DropdownMenuPage },
+  { id: "empty-state", label: "Empty State", description: "Zero-data placeholder pattern", section: "components", component: EmptyStatePage },
   { id: "field-label", label: "Field & Label", description: "Accessible form field wrapper", section: "components", component: FieldLabelPage },
   { id: "icon-button", label: "Icon Button", description: "Icon-only actions", section: "components", component: IconButtonPage },
   { id: "input", label: "Input & Textarea", description: "Text, search, and multiline inputs", section: "components", component: InputPage },
+  { id: "popover", label: "Popover", description: "Portal-rendered floating panels", section: "components", component: PopoverPage },
   { id: "select", label: "Select", description: "Radix option selector", section: "components", component: SelectPage },
   { id: "selector-tile", label: "Selector Tile", description: "Visual option picker", section: "components", component: SelectorTilePage },
   { id: "separator", label: "Separator", description: "Horizontal & vertical dividers", section: "components", component: SeparatorPage },
@@ -148,6 +172,7 @@ const PAGES: ShowcasePageDef[] = [
   { id: "slider", label: "Slider", description: "Continuous range input", section: "components", component: SliderPage },
   { id: "spinner", label: "Spinner", description: "Loading indicator", section: "components", component: SpinnerPage },
   { id: "switch", label: "Switch", description: "Binary toggle control", section: "components", component: SwitchPage },
+  { id: "tabs", label: "Tabs", description: "Underline & pill tab bars", section: "components", component: TabsPage },
   { id: "tooltip", label: "Tooltip", description: "Inverse floating hints", section: "components", component: TooltipPage },
 ];
 
