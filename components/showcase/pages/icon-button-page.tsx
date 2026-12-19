@@ -204,7 +204,7 @@ import { MoreVertical } from "lucide-react";
                 <td className="px-4 py-2 type-xs">border-subtle</td>
                 <td className="px-4 py-2 type-xs">10px</td>
                 <td className="px-4 py-2 type-xs">text-primary</td>
-                <td className="px-4 py-2 type-xs">accent/80</td>
+                <td className="px-4 py-2 type-xs">ring-focus</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary" rowSpan={2}>
@@ -282,11 +282,27 @@ import { MoreVertical } from "lucide-react";
                 </td>
               </tr>
               <tr className="border-b border-subtle/50">
-                <td className="px-4 py-2 type-xs text-primary">aria-label</td>
+                <td className="px-4 py-2 type-xs text-primary">aria-label / aria-labelledby</td>
                 <td className="px-4 py-2 type-xs">string</td>
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 text-xs">
-                  Required. The button&apos;s accessible name.
+                  At least one is required for the button&apos;s accessible name.
+                </td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">pressed / active</td>
+                <td className="px-4 py-2 type-xs">boolean</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
+                <td className="px-4 py-2 text-xs">
+                  Toggle state; sets <code className="type-xs">aria-pressed</code> and active styling.
+                </td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">asChild</td>
+                <td className="px-4 py-2 type-xs">boolean</td>
+                <td className="px-4 py-2 type-xs">false</td>
+                <td className="px-4 py-2 text-xs">
+                  Render as the child element via Radix Slot.
                 </td>
               </tr>
               <tr className="border-b border-subtle/50">

@@ -37,7 +37,7 @@ export function SelectorTilePage() {
             <SelectorTile
               title="Meeting Notes"
               subtitle="meeting-notes.md"
-              forceHover
+              className="bg-gray-a3"
               action={<TileIconButton icon={MoreVertical} label="Options" />}
             />
           </div>
@@ -75,6 +75,16 @@ export function SelectorTilePage() {
             <SelectorTile
               title="Project Ideas"
               subtitle="project-ideas.md"
+              active
+            />
+          </div>
+        </DsShowcase>
+
+        <DsShowcase title="Without subtitle" description="Compact single-line tile.">
+          <div className="w-56">
+            <SelectorTile
+              title="Inbox"
+              ariaCurrent="page"
               active
             />
           </div>
@@ -166,13 +176,18 @@ export function SelectorTilePage() {
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 type-xs text-primary">subtitle</td>
-                <td className="px-4 py-2 type-xs">string</td>
-                <td className="px-4 py-2 type-xs">—</td>
+                <td className="px-4 py-2 type-xs">string | undefined</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 type-xs text-primary">active</td>
                 <td className="px-4 py-2 type-xs">boolean</td>
                 <td className="px-4 py-2 type-xs">false</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">ariaCurrent</td>
+                <td className="px-4 py-2 type-xs">AriaAttributes[&quot;aria-current&quot;]</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
               </tr>
               <tr>
                 <td className="px-4 py-2 type-xs text-primary">action</td>

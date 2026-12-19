@@ -5,8 +5,7 @@ design-token layer, a runtime theme engine, and a set of Tailwind CSS v4 + Radix
 component primitives. It ships as a **starter template** — clone it, and a new
 project boots with the whole system already wired in, plus a live docs site.
 
-Built with Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, and
-Framer Motion.
+Built with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS v4.
 
 ## Use it as a template
 
@@ -45,7 +44,7 @@ lib/
     theme-customization.ts Accent/neutral/font/radius presets + applyThemeCssVars
     theme-presets.ts       Named look presets (mode + accent + palette + font + radius)
     css-color.ts           CSS color → hex parsing
-    theme-tokens.ts        JS token map (colors, radius, shadow, motion)
+    theme-script.ts        Blocking pre-paint FOUC-free script helper
     use-theme.tsx          localStorage-backed ThemeProvider / useSettings / setTheme
 components/
   ui/                      9 primitives (button, dropdown-menu, slider, switch, …)
@@ -151,15 +150,16 @@ so you can copy any of them into another project as long as the token layer and
 | `npm run start` | Serve the production build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
+| `npm test` | Run Vitest unit & accessibility tests |
 
 ## Provenance & known follow-ups
 
 Extracted from RemOS. The token layer keeps a set of compatibility aliases (the
 `--button-primary-*`, shadcn `--card`/`--popover`/… names, and a `--neutral-*`
 scale) so the primitives render identically to their origin; they can be collapsed
-into the two-tier semantic names over time. A persisted non-default theme applies
-one post-hydration transition on first load — add a blocking inline script in
-`app/layout.tsx` if you want to eliminate it.
+into the two-tier semantic names over time. A blocking inline pre-paint script
+helper (`getThemeInitScript()` in `lib/theme/theme-script.ts`) restores the
+persisted theme before first paint in `app/layout.tsx`.
 
 ## License
 

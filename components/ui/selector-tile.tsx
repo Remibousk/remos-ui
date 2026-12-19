@@ -2,53 +2,56 @@
 
 import * as React from "react";
 
-import { Button } from "@/components/ui/button";
+import { IconButton, type IconButtonProps } from "@/components/ui/icon-button";
 import { cn } from "@/lib/utils";
 
-export type SelectorTileProps = {
+export interface SelectorTileProps
+  extends Omit<React.ComponentProps<"div">, "title" | "onSelect"> {
   title: string;
-  subtitle: string;
+  subtitle?: string;
   active?: boolean;
-  /** Freezes the hover visual. Intended for design-system demos only. */
-  forceHover?: boolean;
+  ariaCurrent?: React.AriaAttributes["aria-current"];
   onSelect?: () => void;
   selectAriaLabel?: string;
   action?: React.ReactNode;
-  className?: string;
-};
+}
 
-export function SelectorTile({
+function SelectorTile({
   title,
   subtitle,
   active = false,
-  forceHover = false,
+  ariaCurrent,
   onSelect,
   selectAriaLabel,
   action,
   className,
+  ...props
 }: SelectorTileProps) {
   return (
     <div
+      data-slot="selector-tile"
+      data-active={active ? "" : undefined}
       className={cn(
         "flex items-center gap-1 rounded px-2 py-1 pr-1 text-sm text-primary transition-colors",
-        active
-          ? "bg-accent-a3"
-          : forceHover
-            ? "bg-gray-a3"
-            : "hover:bg-gray-a3",
+        active ? "bg-accent-a3" : "hover:bg-gray-a3",
         className,
       )}
+      {...props}
     >
       <button
         type="button"
         aria-label={selectAriaLabel}
+        aria-current={ariaCurrent}
+        aria-pressed={ariaCurrent === undefined ? active : undefined}
         onClick={onSelect}
-        className="min-w-0 flex-1 rounded-sm px-1 py-1 text-left active:scale-[0.99]"
+        className="min-w-0 flex-1 rounded-sm px-1 py-1 text-left transition-transform active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus"
       >
         <span className="block truncate font-medium">{title}</span>
-        <span className="mt-0.5 block truncate text-xs text-secondary">
-          {subtitle}
-        </span>
+        {subtitle ? (
+          <span className="mt-0.5 block truncate text-xs text-secondary">
+            {subtitle}
+          </span>
+        ) : null}
       </button>
       {action}
     </div>
@@ -56,31 +59,30 @@ export function SelectorTile({
 }
 
 export type TileIconButtonProps = Omit<
-  React.ComponentProps<typeof Button>,
-  "children" | "variant" | "size" | "aria-label"
+  IconButtonProps,
+  "children" | "variant" | "size" | "aria-label" | "aria-labelledby"
 > & {
   icon: React.ComponentType<{ className?: string }>;
   label: string;
 };
 
-export const TileIconButton = React.forwardRef<
-  HTMLButtonElement,
-  TileIconButtonProps
->(function TileIconButton({ icon: Icon, label, className, ...props }, ref) {
+function TileIconButton({
+  icon: Icon,
+  label,
+  className,
+  ...props
+}: TileIconButtonProps) {
   return (
-    <Button
-      ref={ref}
-      type="button"
+    <IconButton
       variant="ghost"
-      size="icon"
+      size="md"
       aria-label={label}
-      className={cn(
-        "size-8 shrink-0 rounded text-secondary hover:bg-gray-a3 hover:text-primary",
-        className,
-      )}
+      className={cn("text-secondary hover:text-primary", className)}
       {...props}
     >
       <Icon className="size-4" aria-hidden="true" />
-    </Button>
+    </IconButton>
   );
-});
+}
+
+export { SelectorTile, TileIconButton };

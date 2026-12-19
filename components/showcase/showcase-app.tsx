@@ -79,6 +79,10 @@ const SliderPage = lazyPage(
   () => import("@/components/showcase/pages/slider-page"),
   "SliderPage",
 );
+const SpinnerPage = lazyPage(
+  () => import("@/components/showcase/pages/spinner-page"),
+  "SpinnerPage",
+);
 const SwitchPage = lazyPage(
   () => import("@/components/showcase/pages/switch-page"),
   "SwitchPage",
@@ -97,6 +101,7 @@ const PAGES: ShowcasePageDef[] = [
   { id: "icon-button", label: "Icon Button", description: "Icon-only actions", section: "components", component: IconButtonPage },
   { id: "selector-tile", label: "Selector Tile", description: "Visual option picker", section: "components", component: SelectorTilePage },
   { id: "slider", label: "Slider", description: "Continuous range input", section: "components", component: SliderPage },
+  { id: "spinner", label: "Spinner", description: "Loading indicator", section: "components", component: SpinnerPage },
   { id: "switch", label: "Switch", description: "Binary toggle control", section: "components", component: SwitchPage },
 ];
 

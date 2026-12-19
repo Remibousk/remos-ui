@@ -110,7 +110,7 @@ export function BreadcrumbPage() {
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 type-xs">4px</td>
                 <td className="px-4 py-2 type-xs">—</td>
-                <td className="px-4 py-2 type-xs">accent/80</td>
+                <td className="px-4 py-2 type-xs">ring-focus</td>
               </tr>
               <tr>
                 <td className="px-4 py-2 text-xs text-primary">BreadcrumbPage</td>

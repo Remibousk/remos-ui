@@ -118,8 +118,8 @@ export function ButtonGroupPage() {
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary">Container</td>
                 <td className="px-4 py-2 text-xs">Resting</td>
-                <td className="px-4 py-2 type-xs">white/[0.03]</td>
-                <td className="px-4 py-2 type-xs">window-border/60</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a2</td>
+                <td className="px-4 py-2 type-xs">border-subtle</td>
                 <td className="px-4 py-2 type-xs">10px</td>
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 type-xs">none</td>
@@ -143,11 +143,11 @@ export function ButtonGroupPage() {
               </tr>
               <tr>
                 <td className="px-4 py-2 text-xs">Active</td>
-                <td className="px-4 py-2 type-xs">white/10</td>
+                <td className="px-4 py-2 type-xs">bg-surface</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
-                <td className="px-4 py-2 type-xs">8px</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
-                <td className="px-4 py-2 type-xs">inset 1px white/0.08</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-primary</td>
+                <td className="px-4 py-2 type-xs">inset 1px var(--border-default)</td>
               </tr>
             </tbody>
           </table>
