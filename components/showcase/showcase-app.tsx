@@ -9,6 +9,7 @@ import type {
   ShowcasePageDef,
   ShowcasePageProps,
 } from "@/components/showcase/showcase-pages";
+import { TooltipProvider } from "@/components/ui/tooltip";
 
 const PageLoading = () => (
   <div className="flex min-h-[160px] items-center justify-center text-sm text-secondary">
@@ -51,6 +52,14 @@ const PresetsPage = lazyPage(
   () => import("@/components/showcase/pages/presets-page"),
   "PresetsPage",
 );
+const AlertPage = lazyPage(
+  () => import("@/components/showcase/pages/alert-page"),
+  "AlertPage",
+);
+const BadgeChipPage = lazyPage(
+  () => import("@/components/showcase/pages/badge-chip-page"),
+  "BadgeChipPage",
+);
 const BreadcrumbPage = lazyPage(
   () => import("@/components/showcase/pages/breadcrumb-page"),
   "BreadcrumbPage",
@@ -63,17 +72,41 @@ const ButtonGroupPage = lazyPage(
   () => import("@/components/showcase/pages/button-group-page"),
   "ButtonGroupPage",
 );
+const CheckboxPage = lazyPage(
+  () => import("@/components/showcase/pages/checkbox-page"),
+  "CheckboxPage",
+);
 const DropdownMenuPage = lazyPage(
   () => import("@/components/showcase/pages/dropdown-menu-page"),
   "DropdownMenuPage",
+);
+const FieldLabelPage = lazyPage(
+  () => import("@/components/showcase/pages/field-label-page"),
+  "FieldLabelPage",
 );
 const IconButtonPage = lazyPage(
   () => import("@/components/showcase/pages/icon-button-page"),
   "IconButtonPage",
 );
+const InputPage = lazyPage(
+  () => import("@/components/showcase/pages/input-page"),
+  "InputPage",
+);
+const SelectPage = lazyPage(
+  () => import("@/components/showcase/pages/select-page"),
+  "SelectPage",
+);
 const SelectorTilePage = lazyPage(
   () => import("@/components/showcase/pages/selector-tile-page"),
   "SelectorTilePage",
+);
+const SeparatorPage = lazyPage(
+  () => import("@/components/showcase/pages/separator-page"),
+  "SeparatorPage",
+);
+const SkeletonPage = lazyPage(
+  () => import("@/components/showcase/pages/skeleton-page"),
+  "SkeletonPage",
 );
 const SliderPage = lazyPage(
   () => import("@/components/showcase/pages/slider-page"),
@@ -87,6 +120,10 @@ const SwitchPage = lazyPage(
   () => import("@/components/showcase/pages/switch-page"),
   "SwitchPage",
 );
+const TooltipPage = lazyPage(
+  () => import("@/components/showcase/pages/tooltip-page"),
+  "TooltipPage",
+);
 
 const PAGES: ShowcasePageDef[] = [
   { id: "introduction", label: "Introduction", section: "foundations", component: IntroductionPage },
@@ -94,35 +131,46 @@ const PAGES: ShowcasePageDef[] = [
   { id: "typography", label: "Typography", description: "Type scale and styles", section: "foundations", component: TypographyPage },
   { id: "radius", label: "Radius", description: "Corner radius scale & presets", section: "foundations", component: RadiusPage },
   { id: "presets", label: "Presets", description: "Named looks across every theme", section: "foundations", component: PresetsPage },
+  { id: "alert", label: "Alert", description: "Status cards & banners", section: "components", component: AlertPage },
+  { id: "badge-chip", label: "Badge & Chip", description: "Status pills & filter chips", section: "components", component: BadgeChipPage },
   { id: "breadcrumb", label: "Breadcrumb", description: "Path navigation", section: "components", component: BreadcrumbPage },
   { id: "button", label: "Button", description: "Variants & sizes", section: "components", component: ButtonPage },
   { id: "button-group", label: "Button Group", description: "Segmented actions", section: "components", component: ButtonGroupPage },
+  { id: "checkbox", label: "Checkbox", description: "Square & circle toggles", section: "components", component: CheckboxPage },
   { id: "dropdown-menu", label: "Dropdown Menu", description: "Radix-based menu", section: "components", component: DropdownMenuPage },
+  { id: "field-label", label: "Field & Label", description: "Accessible form field wrapper", section: "components", component: FieldLabelPage },
   { id: "icon-button", label: "Icon Button", description: "Icon-only actions", section: "components", component: IconButtonPage },
+  { id: "input", label: "Input & Textarea", description: "Text, search, and multiline inputs", section: "components", component: InputPage },
+  { id: "select", label: "Select", description: "Radix option selector", section: "components", component: SelectPage },
   { id: "selector-tile", label: "Selector Tile", description: "Visual option picker", section: "components", component: SelectorTilePage },
+  { id: "separator", label: "Separator", description: "Horizontal & vertical dividers", section: "components", component: SeparatorPage },
+  { id: "skeleton", label: "Skeleton", description: "Loading placeholders", section: "components", component: SkeletonPage },
   { id: "slider", label: "Slider", description: "Continuous range input", section: "components", component: SliderPage },
   { id: "spinner", label: "Spinner", description: "Loading indicator", section: "components", component: SpinnerPage },
   { id: "switch", label: "Switch", description: "Binary toggle control", section: "components", component: SwitchPage },
+  { id: "tooltip", label: "Tooltip", description: "Inverse floating hints", section: "components", component: TooltipPage },
 ];
 
 export function ShowcaseApp() {
   const [activePageId, setActivePageId] = useState("introduction");
 
   return (
-    <section
-      data-testid="remos-ui-showcase"
-      className="flex h-dvh min-h-0 bg-surface text-primary"
-    >
-      <ShowcaseSidebar
-        pages={PAGES}
-        activePageId={activePageId}
-        onNavigate={setActivePageId}
-      />
-      <ShowcaseContent
-        pages={PAGES}
-        activePageId={activePageId}
-        onNavigate={setActivePageId}
-      />
-    </section>
+    <TooltipProvider>
+      <section
+        data-testid="remos-ui-showcase"
+        className="flex h-dvh min-h-0 bg-surface text-primary"
+      >
+        <ShowcaseSidebar
+          pages={PAGES}
+          activePageId={activePageId}
+          onNavigate={setActivePageId}
+        />
+        <ShowcaseContent
+          pages={PAGES}
+          activePageId={activePageId}
+          onNavigate={setActivePageId}
+        />
+      </section>
+    </TooltipProvider>
   );
 }
