@@ -1,127 +1,206 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme-appearance="dark"], [data-theme-appearance="dark"] *));
+
 :root {
   /*
    * Two-tier design tokens.
    *
-   * Tier 1 — base scales (gray / blue / green / amber / red / accent),
-   * each with solid steps 1..12 and alpha steps a1..a12. The gray and
+   * Tier 1 — base scales (gray / accent / blue / green / amber / red),
+   * each with solid steps 1..12 and alpha steps a1..a12, plus the 7-hue
+   * theme-adaptive category color scale (`--category-*`). The gray and
    * accent scales are overwritten at runtime by `applyThemeCssVars`; the
-   * values below are a Graphite-dark / sky-accent snapshot to keep SSR
-   * consistent with the post-hydration theme.
+   * values below match `DEFAULT_THEME_SETTINGS` (Light / Paper / Coral / md)
+   * so SSR and pre-hydration CSS match exactly.
    *
    * Tier 2 — semantic tokens map scale steps onto roles (bg-*, text-*,
    * border-*, btn-*, status). Semantic mappings are mode-agnostic;
-   * light/dark lives entirely in Tier 1.
+   * light/dark lives entirely in Tier 1. `app/globals.css` is the single
+   * source of truth for invariant semantic mappings and legacy aliases.
    */
 
-  /* Gray (Graphite dark) */
-  --gray-1: #222222;
-  --gray-2: #272727;
-  --gray-3: #2d2d2d;
-  --gray-4: #333333;
-  --gray-5: #3c3c3c;
-  --gray-6: #474747;
-  --gray-7: #545454;
-  --gray-8: #636363;
-  --gray-9: #727272;
-  --gray-10: #868686;
-  --gray-11: #a5a5a5;
-  --gray-12: #efefef;
+  /* Gray (Paper light — matches DEFAULT_THEME_SETTINGS) */
+  --gray-1: #fdfcfa;
+  --gray-2: #f7f5f1;
+  --gray-3: #eeebe4;
+  --gray-4: #e3ddd5;
+  --gray-5: #d4cdc1;
+  --gray-6: #bfb6a8;
+  --gray-7: #a89d8c;
+  --gray-8: #8a7f6c;
+  --gray-9: #736754;
+  --gray-10: #564b3b;
+  --gray-11: #342d21;
+  --gray-12: #1a150f;
   --gray-a1: rgba(0, 0, 0, 0);
-  --gray-a2: rgba(255, 255, 255, 0.02);
-  --gray-a3: rgba(255, 255, 255, 0.047);
-  --gray-a4: rgba(255, 255, 255, 0.075);
-  --gray-a5: rgba(255, 255, 255, 0.114);
-  --gray-a6: rgba(255, 255, 255, 0.165);
-  --gray-a7: rgba(255, 255, 255, 0.224);
-  --gray-a8: rgba(255, 255, 255, 0.294);
-  --gray-a9: rgba(255, 255, 255, 0.361);
-  --gray-a10: rgba(255, 255, 255, 0.455);
-  --gray-a11: rgba(255, 255, 255, 0.612);
-  --gray-a12: rgba(255, 255, 255, 0.871);
+  --gray-a2: rgba(86, 58, 0, 0.036);
+  --gray-a3: rgba(83, 59, 0, 0.088);
+  --gray-a4: rgba(77, 43, 0, 0.148);
+  --gray-a5: rgba(73, 46, 0, 0.228);
+  --gray-a6: rgba(64, 39, 0, 0.328);
+  --gray-a7: rgba(60, 36, 0, 0.44);
+  --gray-a8: rgba(51, 32, 0, 0.568);
+  --gray-a9: rgba(45, 28, 0, 0.664);
+  --gray-a10: rgba(34, 20, 0, 0.764);
+  --gray-a11: rgba(21, 14, 0, 0.868);
+  --gray-a12: rgba(12, 6, 0, 0.94);
 
-  /* Accent (Sky preset) — overwritten at runtime */
-  --accent-1: #14202f;
-  --accent-2: #17253a;
-  --accent-3: #1c2d47;
-  --accent-4: #213556;
-  --accent-5: #2a4068;
-  --accent-6: #364e7d;
-  --accent-7: #455d92;
-  --accent-8: #576ea8;
-  --accent-9: #8bb8ff;
-  --accent-10: #a4c6ff;
-  --accent-11: #bfd8ff;
-  --accent-12: #ebf2ff;
+  /* Accent (Coral light — matches DEFAULT_THEME_SETTINGS) */
+  --accent-1: #fff9f6;
+  --accent-2: #fff0ea;
+  --accent-3: #ffe2d8;
+  --accent-4: #ffd1c3;
+  --accent-5: #febba9;
+  --accent-6: #f29f89;
+  --accent-7: #e18066;
+  --accent-8: #c65c40;
+  --accent-9: #de6c4e;
+  --accent-10: #882608;
+  --accent-11: #561100;
+  --accent-12: #2e0600;
   --accent-a1: rgba(0, 0, 0, 0);
-  --accent-a2: rgba(106, 152, 220, 0.075);
-  --accent-a3: rgba(125, 169, 232, 0.137);
-  --accent-a4: rgba(131, 174, 240, 0.208);
-  --accent-a5: rgba(133, 177, 245, 0.29);
-  --accent-a6: rgba(136, 181, 251, 0.388);
-  --accent-a7: rgba(138, 183, 253, 0.502);
-  --accent-a8: rgba(139, 184, 255, 0.627);
-  --accent-a9: rgba(139, 184, 255, 1);
-  --accent-a10: rgba(164, 198, 255, 1);
-  --accent-a11: rgba(191, 216, 255, 1);
-  --accent-a12: rgba(235, 242, 255, 1);
+  --accent-a2: rgba(255, 65, 0, 0.049);
+  --accent-a3: rgba(255, 60, 0, 0.122);
+  --accent-a4: rgba(255, 56, 0, 0.207);
+  --accent-a5: rgba(252, 51, 0, 0.313);
+  --accent-a6: rgba(226, 46, 0, 0.443);
+  --accent-a7: rgba(204, 42, 0, 0.585);
+  --accent-a8: rgba(178, 37, 0, 0.74);
+  --accent-a9: rgba(207, 43, 0, 0.683);
+  --accent-a10: rgba(132, 31, 0, 0.967);
+  --accent-a11: rgba(86, 17, 0, 1);
+  --accent-a12: rgba(46, 6, 0, 1);
 
-  /* Blue (informational, constant across accents) */
-  --blue-1: #1a1f2c;
-  --blue-2: #1c2438;
-  --blue-3: #1f2a48;
-  --blue-4: #233159;
-  --blue-5: #27396d;
-  --blue-6: #2d4484;
-  --blue-7: #34509e;
-  --blue-8: #3c5eb7;
-  --blue-9: #3b82f6;
-  --blue-10: #558ffb;
-  --blue-11: #86a6fd;
-  --blue-12: #dde5fb;
+  /* Blue (informational, light) */
+  --blue-1: #f6fcff;
+  --blue-2: #eaf6ff;
+  --blue-3: #d7edff;
+  --blue-4: #c1e0ff;
+  --blue-5: #a6cfff;
+  --blue-6: #85b8ff;
+  --blue-7: #609dff;
+  --blue-8: #397ce9;
+  --blue-9: #2e75e8;
+  --blue-10: #0044a9;
+  --blue-11: #00276e;
+  --blue-12: #00123b;
+  --blue-a1: rgba(0, 0, 0, 0);
+  --blue-a2: rgba(0, 129, 255, 0.049);
+  --blue-a3: rgba(0, 133, 255, 0.126);
+  --blue-a4: rgba(0, 122, 255, 0.215);
+  --blue-a5: rgba(0, 114, 255, 0.325);
+  --blue-a6: rgba(0, 104, 255, 0.459);
+  --blue-a7: rgba(0, 96, 255, 0.61);
+  --blue-a8: rgba(0, 85, 226, 0.768);
+  --blue-a9: rgba(0, 86, 227, 0.813);
+  --blue-a10: rgba(0, 68, 169, 1);
+  --blue-a11: rgba(0, 39, 110, 1);
+  --blue-a12: rgba(0, 18, 59, 1);
 
-  /* Green */
-  --green-1: #141d18;
-  --green-2: #16221c;
-  --green-3: #192a21;
-  --green-4: #1c3226;
-  --green-5: #1f3c2d;
-  --green-6: #234735;
-  --green-7: #27533e;
-  --green-8: #2b5e46;
-  --green-9: #22c55e;
-  --green-10: #45d074;
-  --green-11: #84dd9d;
-  --green-12: #def3e4;
+  /* Green (light) */
+  --green-1: #f5fff6;
+  --green-2: #e7fbea;
+  --green-3: #d3f6d8;
+  --green-4: #bbedc3;
+  --green-5: #9ce2a9;
+  --green-6: #74cf88;
+  --green-7: #41ba64;
+  --green-8: #009c3c;
+  --green-9: #00ab45;
+  --green-10: #006400;
+  --green-11: #003e00;
+  --green-12: #001f00;
+  --green-a1: rgba(0, 0, 0, 0);
+  --green-a2: rgba(0, 185, 36, 0.057);
+  --green-a3: rgba(0, 190, 30, 0.139);
+  --green-a4: rgba(0, 179, 31, 0.237);
+  --green-a5: rgba(0, 175, 34, 0.363);
+  --green-a6: rgba(0, 164, 37, 0.527);
+  --green-a7: rgba(0, 161, 47, 0.735);
+  --green-a8: rgba(0, 156, 60, 1);
+  --green-a9: rgba(0, 171, 69, 1);
+  --green-a10: rgba(0, 100, 0, 1);
+  --green-a11: rgba(0, 62, 0, 1);
+  --green-a12: rgba(0, 31, 0, 1);
 
-  /* Amber */
-  --amber-1: #201a11;
-  --amber-2: #261f13;
-  --amber-3: #2f2617;
-  --amber-4: #392e1b;
-  --amber-5: #46381f;
-  --amber-6: #554424;
-  --amber-7: #665128;
-  --amber-8: #795f2b;
-  --amber-9: #f59e0b;
-  --amber-10: #f7ab2b;
-  --amber-11: #f8c064;
-  --amber-12: #fcead0;
+  /* Amber (light) */
+  --amber-1: #fffaf2;
+  --amber-2: #fff3e3;
+  --amber-3: #ffe7cb;
+  --amber-4: #fbd7af;
+  --amber-5: #f4c48c;
+  --amber-6: #e6aa61;
+  --amber-7: #d58d25;
+  --amber-8: #b96b00;
+  --amber-9: #d37f00;
+  --amber-10: #7e3600;
+  --amber-11: #501d00;
+  --amber-12: #2a0c00;
+  --amber-a1: rgba(0, 0, 0, 0);
+  --amber-a2: rgba(255, 137, 0, 0.062);
+  --amber-a3: rgba(255, 132, 0, 0.161);
+  --amber-a4: rgba(241, 124, 0, 0.277);
+  --amber-a5: rgba(229, 122, 0, 0.421);
+  --amber-a6: rgba(213, 116, 0, 0.599);
+  --amber-a7: rgba(205, 121, 0, 0.847);
+  --amber-a8: rgba(185, 107, 0, 1);
+  --amber-a9: rgba(211, 127, 0, 1);
+  --amber-a10: rgba(126, 54, 0, 1);
+  --amber-a11: rgba(80, 29, 0, 1);
+  --amber-a12: rgba(42, 12, 0, 1);
 
-  /* Red */
-  --red-1: #22181a;
-  --red-2: #291b1d;
-  --red-3: #321f22;
-  --red-4: #3d2325;
-  --red-5: #4b2628;
-  --red-6: #5c2a2d;
-  --red-7: #6f2d30;
-  --red-8: #842f33;
-  --red-9: #ef4444;
-  --red-10: #f36363;
-  --red-11: #f78f8f;
-  --red-12: #fcdada;
+  /* Red (light) */
+  --red-1: #fff8f6;
+  --red-2: #ffedea;
+  --red-3: #ffddd7;
+  --red-4: #ffc9c2;
+  --red-5: #ffb0a7;
+  --red-6: #ff9087;
+  --red-7: #f96a63;
+  --red-8: #dd3d3d;
+  --red-9: #de3236;
+  --red-10: #9b0004;
+  --red-11: #640000;
+  --red-12: #360000;
+  --red-a1: rgba(0, 0, 0, 0);
+  --red-a2: rgba(255, 23, 0, 0.049);
+  --red-a3: rgba(255, 34, 0, 0.126);
+  --red-a4: rgba(255, 26, 0, 0.211);
+  --red-a5: rgba(255, 24, 0, 0.321);
+  --red-a6: rgba(255, 18, 0, 0.451);
+  --red-a7: rgba(245, 10, 0, 0.598);
+  --red-a8: rgba(210, 0, 1, 0.754);
+  --red-a9: rgba(214, 0, 6, 0.798);
+  --red-a10: rgba(155, 0, 4, 1);
+  --red-a11: rgba(100, 0, 0, 1);
+  --red-a12: rgba(54, 0, 0, 1);
+
+  /* Category / Event 7-hue palette (light) */
+  --category-purple: #a55fff;
+  --category-purple-20: rgba(165, 95, 255, 0.2);
+  --category-purple-60: rgba(165, 95, 255, 0.6);
+  --category-blue: #5258ff;
+  --category-blue-20: rgba(82, 88, 255, 0.2);
+  --category-blue-60: rgba(82, 88, 255, 0.6);
+  --category-green: #4a8336;
+  --category-green-20: rgba(74, 131, 54, 0.2);
+  --category-green-60: rgba(74, 131, 54, 0.6);
+  --category-yellow: #d19c00;
+  --category-yellow-20: rgba(209, 156, 0, 0.2);
+  --category-yellow-60: rgba(209, 156, 0, 0.6);
+  --category-orange: #e05e17;
+  --category-orange-20: rgba(224, 94, 23, 0.2);
+  --category-orange-60: rgba(224, 94, 23, 0.6);
+  --category-red: #e14221;
+  --category-red-20: rgba(225, 66, 33, 0.2);
+  --category-red-60: rgba(225, 66, 33, 0.6);
+  --category-sky: #3c787e;
+  --category-sky-20: rgba(60, 120, 126, 0.2);
+  --category-sky-60: rgba(60, 120, 126, 0.6);
+
+  /* Accessible solid foregrounds (WCAG 2.1 vs step 9) */
+  --accent-foreground: #111a28;
+  --danger-foreground: #f8fbff;
 
   /* --- Tier 2 semantic tokens --- */
   --bg-desktop: var(--gray-1);
@@ -156,6 +235,7 @@
 
   --btn-primary-bg: var(--gray-12);
   --btn-primary-hover: var(--gray-11);
+  --btn-primary-active: var(--gray-10);
   --btn-primary-text: var(--gray-1);
   --btn-primary-icon: var(--gray-1);
 
@@ -169,6 +249,9 @@
   --btn-ghost-hover: var(--gray-a3);
   --btn-ghost-active: var(--gray-a4);
   --btn-ghost-text: var(--gray-11);
+
+  --control-thumb-bg: var(--gray-1);
+  --control-thumb-shadow: 0 1px 2px var(--gray-a7);
 
   --input-bg: var(--gray-1);
   --input-bg-hover: var(--gray-2);
@@ -205,18 +288,18 @@
   --shadow-icon-tile: 0 1px 2px var(--gray-a4), 0 0 0 0.5px var(--gray-a3);
   --bg-icon-tile: linear-gradient(135deg, var(--gray-5), var(--gray-4));
 
-  /* --- Legacy aliases (temporary during migration, dropped in Phase 5) --- */
-  --neutral-50: #eff4ff;
-  --neutral-100: #d9dfea;
-  --neutral-200: #c4cbd5;
-  --neutral-300: #aeb6c0;
-  --neutral-400: #878d93;
-  --neutral-500: #616367;
-  --neutral-600: #3a3a3a;
-  --neutral-700: #303030;
-  --neutral-800: #2c2c2c;
-  --neutral-900: #282828;
-  --neutral-950: #222222;
+  /* --- Legacy aliases (single source of truth; removed in a future major) --- */
+  --neutral-50: #fffffa;
+  --neutral-100: #fffaf0;
+  --neutral-200: #f6f1e6;
+  --neutral-300: #efe5d6;
+  --neutral-400: #eadfc9;
+  --neutral-500: #c5b8a3;
+  --neutral-600: #a1917d;
+  --neutral-700: #7d6a57;
+  --neutral-800: #635342;
+  --neutral-900: #483b2d;
+  --neutral-950: #2e2418;
   --background: var(--bg-desktop);
   --foreground: var(--text-primary);
   --desktop: var(--bg-desktop);
@@ -236,7 +319,7 @@
   --menubar-button-inactive: transparent;
   --menubar-icon-button-hover: var(--gray-a4);
   --accent: var(--accent-solid);
-  --accent-foreground: #111a28;
+  --accent-text: var(--text-accent);
   --selection: var(--accent-a3);
   --danger: var(--danger-solid);
   --button-primary-bg: var(--accent-solid);
@@ -251,7 +334,7 @@
   --popover: var(--bg-surface);
   --popover-foreground: var(--text-primary);
   --primary: var(--accent-solid);
-  --primary-foreground: var(--text-inverse);
+  --primary-foreground: var(--accent-foreground);
   --secondary: var(--bg-surface);
   --secondary-foreground: var(--text-primary);
   --muted: var(--bg-surface-hover);
@@ -276,10 +359,10 @@
   --radius-window-full: 24px;
 
   /* Tier 2 — semantic, driven by the user's "Radius" preset in Settings.
-     Default = lg (10px components / 16px windows). Overwritten at runtime
-     by `applyThemeCssVars`. */
-  --radius: var(--radius-lg);
-  --radius-window: var(--radius-window-lg);
+     Default = md (8px components / 12px windows), matching DEFAULT_THEME_SETTINGS.
+     Overwritten at runtime by `applyThemeCssVars`. */
+  --radius: var(--radius-md);
+  --radius-window: var(--radius-window-md);
   --shadow-panel: 0 18px 45px var(--gray-a4);
   --shadow-window: 0 28px 80px var(--gray-a6);
   --scrollbar-track: transparent;
@@ -295,7 +378,140 @@
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
     sans-serif;
-  /* Tailwind's code-family token follows the selected RemOS theme font. */
+}
+
+.dark,
+[data-theme-appearance="dark"] {
+  /* Blue (dark) */
+  --blue-1: #0c1016;
+  --blue-2: #0e1624;
+  --blue-3: #101f38;
+  --blue-4: #11284d;
+  --blue-5: #113369;
+  --blue-6: #13418a;
+  --blue-7: #1852af;
+  --blue-8: #2669d4;
+  --blue-9: #3b82f6;
+  --blue-10: #60a2ff;
+  --blue-11: #94c8ff;
+  --blue-12: #cef0ff;
+  --blue-a1: rgba(0, 0, 0, 0);
+  --blue-a2: rgba(45, 116, 255, 0.06);
+  --blue-a3: rgba(39, 119, 255, 0.146);
+  --blue-a4: rgba(33, 118, 255, 0.236);
+  --blue-a5: rgba(26, 114, 255, 0.356);
+  --blue-a6: rgba(26, 114, 255, 0.498);
+  --blue-a7: rgba(30, 117, 255, 0.657);
+  --blue-a8: rgba(44, 125, 255, 0.815);
+  --blue-a9: rgba(61, 135, 255, 0.961);
+  --blue-a10: rgba(96, 162, 255, 1);
+  --blue-a11: rgba(148, 200, 255, 1);
+  --blue-a12: rgba(206, 240, 255, 1);
+
+  /* Green (dark) */
+  --green-1: #0b110c;
+  --green-2: #0b1a0e;
+  --green-3: #082611;
+  --green-4: #013312;
+  --green-5: #004313;
+  --green-6: #005715;
+  --green-7: #006f1a;
+  --green-8: #008929;
+  --green-9: #00b851;
+  --green-10: #3ac264;
+  --green-11: #84e097;
+  --green-12: #c6ffd0;
+  --green-a1: rgba(0, 0, 0, 0);
+  --green-a2: rgba(11, 255, 65, 0.038);
+  --green-a3: rgba(0, 94, 30, 0.273);
+  --green-a4: rgba(0, 54, 19, 0.909);
+  --green-a5: rgba(0, 67, 19, 1);
+  --green-a6: rgba(0, 87, 21, 1);
+  --green-a7: rgba(0, 111, 26, 1);
+  --green-a8: rgba(0, 137, 41, 1);
+  --green-a9: rgba(0, 184, 81, 1);
+  --green-a10: rgba(74, 255, 130, 0.744);
+  --green-a11: rgba(150, 255, 172, 0.87);
+  --green-a12: rgba(198, 255, 208, 1);
+
+  /* Amber (dark) */
+  --amber-1: #130e09;
+  --amber-2: #1e1408;
+  --amber-3: #2d1b04;
+  --amber-4: #3d2200;
+  --amber-5: #522a00;
+  --amber-6: #6a3600;
+  --amber-7: #874500;
+  --amber-8: #a65900;
+  --amber-9: #e18b00;
+  --amber-10: #e09115;
+  --amber-11: #f7ba70;
+  --amber-12: #ffe7b9;
+  --amber-a1: rgba(0, 0, 0, 0);
+  --amber-a2: rgba(118, 68, 0, 0.111);
+  --amber-a3: rgba(66, 37, 0, 0.556);
+  --amber-a4: rgba(61, 34, 0, 1);
+  --amber-a5: rgba(82, 42, 0, 1);
+  --amber-a6: rgba(106, 54, 0, 1);
+  --amber-a7: rgba(135, 69, 0, 1);
+  --amber-a8: rgba(166, 89, 0, 1);
+  --amber-a9: rgba(225, 139, 0, 1);
+  --amber-a10: rgba(255, 165, 23, 0.869);
+  --amber-a11: rgba(255, 192, 116, 0.966);
+  --amber-a12: rgba(255, 231, 185, 1);
+
+  /* Red (dark) */
+  --red-1: #160d0c;
+  --red-2: #23100e;
+  --red-3: #361210;
+  --red-4: #4a1312;
+  --red-5: #631214;
+  --red-6: #811117;
+  --red-7: #a4121d;
+  --red-8: #c8252b;
+  --red-9: #ed4142;
+  --red-10: #ff6a64;
+  --red-11: #ffa096;
+  --red-12: #ffd7cf;
+  --red-a1: rgba(0, 0, 0, 0);
+  --red-a2: rgba(255, 67, 48, 0.056);
+  --red-a3: rgba(255, 49, 41, 0.137);
+  --red-a4: rgba(255, 40, 39, 0.223);
+  --red-a5: rgba(255, 28, 36, 0.33);
+  --red-a6: rgba(255, 22, 36, 0.459);
+  --red-a7: rgba(255, 21, 40, 0.609);
+  --red-a8: rgba(255, 44, 53, 0.764);
+  --red-a9: rgba(255, 69, 71, 0.923);
+  --red-a10: rgba(255, 106, 100, 1);
+  --red-a11: rgba(255, 160, 150, 1);
+  --red-a12: rgba(255, 215, 207, 1);
+
+  /* Category / Event 7-hue palette (dark) */
+  --category-purple: #b57eff;
+  --category-purple-20: rgba(181, 126, 255, 0.2);
+  --category-purple-60: rgba(181, 126, 255, 0.6);
+  --category-blue: #7584ff;
+  --category-blue-20: rgba(117, 132, 255, 0.2);
+  --category-blue-60: rgba(117, 132, 255, 0.6);
+  --category-green: #82bd6c;
+  --category-green-20: rgba(130, 189, 108, 0.2);
+  --category-green-60: rgba(130, 189, 108, 0.6);
+  --category-yellow: #ffe40d;
+  --category-yellow-20: rgba(255, 228, 13, 0.2);
+  --category-yellow-60: rgba(255, 228, 13, 0.6);
+  --category-orange: #f19546;
+  --category-orange-20: rgba(241, 149, 70, 0.2);
+  --category-orange-60: rgba(241, 149, 70, 0.6);
+  --category-red: #fb866f;
+  --category-red-20: rgba(251, 134, 111, 0.2);
+  --category-red-60: rgba(251, 134, 111, 0.6);
+  --category-sky: #62adaf;
+  --category-sky-20: rgba(98, 173, 175, 0.2);
+  --category-sky-60: rgba(98, 173, 175, 0.6);
+
+  --danger-foreground: #111a28;
+  --control-thumb-bg: var(--gray-12);
+  --control-thumb-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
 }
 
 @theme inline {
@@ -360,6 +576,18 @@
   --color-blue-10: var(--blue-10);
   --color-blue-11: var(--blue-11);
   --color-blue-12: var(--blue-12);
+  --color-blue-a1: var(--blue-a1);
+  --color-blue-a2: var(--blue-a2);
+  --color-blue-a3: var(--blue-a3);
+  --color-blue-a4: var(--blue-a4);
+  --color-blue-a5: var(--blue-a5);
+  --color-blue-a6: var(--blue-a6);
+  --color-blue-a7: var(--blue-a7);
+  --color-blue-a8: var(--blue-a8);
+  --color-blue-a9: var(--blue-a9);
+  --color-blue-a10: var(--blue-a10);
+  --color-blue-a11: var(--blue-a11);
+  --color-blue-a12: var(--blue-a12);
   --color-green-1: var(--green-1);
   --color-green-2: var(--green-2);
   --color-green-3: var(--green-3);
@@ -372,6 +600,18 @@
   --color-green-10: var(--green-10);
   --color-green-11: var(--green-11);
   --color-green-12: var(--green-12);
+  --color-green-a1: var(--green-a1);
+  --color-green-a2: var(--green-a2);
+  --color-green-a3: var(--green-a3);
+  --color-green-a4: var(--green-a4);
+  --color-green-a5: var(--green-a5);
+  --color-green-a6: var(--green-a6);
+  --color-green-a7: var(--green-a7);
+  --color-green-a8: var(--green-a8);
+  --color-green-a9: var(--green-a9);
+  --color-green-a10: var(--green-a10);
+  --color-green-a11: var(--green-a11);
+  --color-green-a12: var(--green-a12);
   --color-amber-1: var(--amber-1);
   --color-amber-2: var(--amber-2);
   --color-amber-3: var(--amber-3);
@@ -384,6 +624,18 @@
   --color-amber-10: var(--amber-10);
   --color-amber-11: var(--amber-11);
   --color-amber-12: var(--amber-12);
+  --color-amber-a1: var(--amber-a1);
+  --color-amber-a2: var(--amber-a2);
+  --color-amber-a3: var(--amber-a3);
+  --color-amber-a4: var(--amber-a4);
+  --color-amber-a5: var(--amber-a5);
+  --color-amber-a6: var(--amber-a6);
+  --color-amber-a7: var(--amber-a7);
+  --color-amber-a8: var(--amber-a8);
+  --color-amber-a9: var(--amber-a9);
+  --color-amber-a10: var(--amber-a10);
+  --color-amber-a11: var(--amber-a11);
+  --color-amber-a12: var(--amber-a12);
   --color-red-1: var(--red-1);
   --color-red-2: var(--red-2);
   --color-red-3: var(--red-3);
@@ -396,8 +648,107 @@
   --color-red-10: var(--red-10);
   --color-red-11: var(--red-11);
   --color-red-12: var(--red-12);
+  --color-red-a1: var(--red-a1);
+  --color-red-a2: var(--red-a2);
+  --color-red-a3: var(--red-a3);
+  --color-red-a4: var(--red-a4);
+  --color-red-a5: var(--red-a5);
+  --color-red-a6: var(--red-a6);
+  --color-red-a7: var(--red-a7);
+  --color-red-a8: var(--red-a8);
+  --color-red-a9: var(--red-a9);
+  --color-red-a10: var(--red-a10);
+  --color-red-a11: var(--red-a11);
+  --color-red-a12: var(--red-a12);
 
-  /* Semantic (Tier 2) */
+  /* Category / Event 7-hue palette */
+  --color-category-purple: var(--category-purple);
+  --color-category-purple-20: var(--category-purple-20);
+  --color-category-purple-60: var(--category-purple-60);
+  --color-category-blue: var(--category-blue);
+  --color-category-blue-20: var(--category-blue-20);
+  --color-category-blue-60: var(--category-blue-60);
+  --color-category-green: var(--category-green);
+  --color-category-green-20: var(--category-green-20);
+  --color-category-green-60: var(--category-green-60);
+  --color-category-yellow: var(--category-yellow);
+  --color-category-yellow-20: var(--category-yellow-20);
+  --color-category-yellow-60: var(--category-yellow-60);
+  --color-category-orange: var(--category-orange);
+  --color-category-orange-20: var(--category-orange-20);
+  --color-category-orange-60: var(--category-orange-60);
+  --color-category-red: var(--category-red);
+  --color-category-red-20: var(--category-red-20);
+  --color-category-red-60: var(--category-red-60);
+  --color-category-sky: var(--category-sky);
+  --color-category-sky-20: var(--category-sky-20);
+  --color-category-sky-60: var(--category-sky-60);
+
+  /*
+   * Property-scoped semantic namespaces (Tier 2).
+   * Prevents border roles from leaking as `bg-subtle`/`bg-default` and
+   * resolves shadcn/ui collisions (`border-input` -> `--border-default`,
+   * `bg-primary` -> `--primary`, `text-primary` -> `--text-primary`).
+   */
+  --background-color-desktop: var(--bg-desktop);
+  --background-color-window: var(--bg-window);
+  --background-color-panel: var(--bg-panel);
+  --background-color-surface: var(--bg-surface);
+  --background-color-surface-hover: var(--bg-surface-hover);
+  --background-color-surface-active: var(--bg-surface-active);
+  --background-color-inverse: var(--bg-inverse);
+  --background-color-overlay: var(--bg-overlay);
+  --background-color-primary: var(--primary);
+  --background-color-secondary: var(--secondary);
+  --background-color-input: var(--input-bg);
+  --background-color-input-hover: var(--input-bg-hover);
+  --background-color-btn-primary: var(--btn-primary-bg);
+  --background-color-btn-primary-hover: var(--btn-primary-hover);
+  --background-color-btn-primary-active: var(--btn-primary-active);
+  --background-color-btn-secondary: var(--btn-secondary-bg);
+  --background-color-btn-secondary-hover: var(--btn-secondary-hover);
+  --background-color-btn-secondary-active: var(--btn-secondary-active);
+  --background-color-btn-ghost: var(--btn-ghost-bg);
+  --background-color-btn-ghost-hover: var(--btn-ghost-hover);
+  --background-color-btn-ghost-active: var(--btn-ghost-active);
+  --background-color-control-thumb: var(--control-thumb-bg);
+
+  --text-color-primary: var(--text-primary);
+  --text-color-secondary: var(--text-secondary);
+  --text-color-tertiary: var(--text-tertiary);
+  --text-color-disabled: var(--text-disabled);
+  --text-color-inverse: var(--text-inverse);
+  --text-color-accent: var(--text-accent);
+  --text-color-input: var(--input-text);
+  --text-color-input-placeholder: var(--input-placeholder);
+  --text-color-btn-primary-text: var(--btn-primary-text);
+  --text-color-btn-secondary-text: var(--btn-secondary-text);
+  --text-color-btn-ghost-text: var(--btn-ghost-text);
+
+  --border-color-subtle: var(--border-subtle);
+  --border-color-default: var(--border-default);
+  --border-color-strong: var(--border-strong);
+  --border-color-active: var(--border-active);
+  --border-color-focus: var(--border-focus);
+  --border-color-input: var(--input-border);
+  --border-color-input-hover: var(--input-border-hover);
+  --border-color-btn-secondary-border: var(--btn-secondary-border);
+  --border-color-primary: var(--primary);
+  --border-color-secondary: var(--secondary);
+
+  --divide-color-subtle: var(--border-subtle);
+  --divide-color-default: var(--border-default);
+  --divide-color-strong: var(--border-strong);
+
+  --ring-color-focus: var(--border-focus);
+  --ring-color-subtle: var(--border-subtle);
+  --ring-color-default: var(--border-default);
+  --ring-color-strong: var(--border-strong);
+  --ring-color-primary: var(--primary);
+
+  --outline-color-focus: var(--border-focus);
+
+  /* General color tokens (surfaces, status, accent) */
   --color-desktop: var(--bg-desktop);
   --color-window: var(--bg-window);
   --color-panel: var(--bg-panel);
@@ -406,42 +757,6 @@
   --color-surface-active: var(--bg-surface-active);
   --color-inverse: var(--bg-inverse);
   --color-overlay: var(--bg-overlay);
-  --color-primary: var(--text-primary);
-  --color-secondary: var(--text-secondary);
-  --color-tertiary: var(--text-tertiary);
-  --color-disabled: var(--text-disabled);
-  --color-text-inverse: var(--text-inverse);
-  --color-text-accent: var(--text-accent);
-  /*
-   * Border roles: registered as `--color-*` (not `--color-border-*`) so
-   * Tailwind v4 generates short-form utilities `border-subtle`,
-   * `border-default`, etc. The --color-* namespace uses everything after
-   * the prefix as the utility name, so `--color-border-subtle` would emit
-   * `border-border-subtle` — not what the codebase uses.
-   */
-  --color-subtle: var(--border-subtle);
-  --color-default: var(--border-default);
-  --color-strong: var(--border-strong);
-  --color-active: var(--border-active);
-  --color-focus: var(--border-focus);
-  --color-btn-primary: var(--btn-primary-bg);
-  --color-btn-primary-hover: var(--btn-primary-hover);
-  --color-btn-primary-text: var(--btn-primary-text);
-  --color-btn-secondary: var(--btn-secondary-bg);
-  --color-btn-secondary-hover: var(--btn-secondary-hover);
-  --color-btn-secondary-active: var(--btn-secondary-active);
-  --color-btn-secondary-border: var(--btn-secondary-border);
-  --color-btn-secondary-text: var(--btn-secondary-text);
-  --color-btn-ghost: var(--btn-ghost-bg);
-  --color-btn-ghost-hover: var(--btn-ghost-hover);
-  --color-btn-ghost-active: var(--btn-ghost-active);
-  --color-btn-ghost-text: var(--btn-ghost-text);
-  --color-input: var(--input-bg);
-  --color-input-hover: var(--input-bg-hover);
-  --color-input-border: var(--input-border);
-  --color-input-border-hover: var(--input-border-hover);
-  --color-input-text: var(--input-text);
-  --color-input-placeholder: var(--input-placeholder);
   --color-accent-bg: var(--accent-bg);
   --color-accent-border: var(--accent-border);
   --color-accent-solid: var(--accent-solid);
@@ -460,9 +775,10 @@
   --color-danger-solid: var(--danger-solid);
   --color-danger-solid-hover: var(--danger-solid-hover);
   --color-danger-text: var(--danger-text);
+  --color-danger-foreground: var(--danger-foreground);
   --color-danger: var(--danger-solid);
 
-  /* Legacy utilities (removed in Phase 5) */
+  /* Legacy utilities */
   --color-neutral-50: var(--neutral-50);
   --color-neutral-100: var(--neutral-100);
   --color-neutral-200: var(--neutral-200);
@@ -501,6 +817,7 @@
   --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-ring: var(--ring);
+
   /* Tier 1 — fixed scale steps, always available regardless of preset */
   --radius-none: var(--radius-none);
   --radius-sm: var(--radius-sm);
@@ -523,20 +840,13 @@
   --shadow-elevation-2: var(--shadow-elevation-2);
   --shadow-elevation-3: var(--shadow-elevation-3);
   --shadow-elevation-4: var(--shadow-elevation-4);
+  --shadow-control-thumb: var(--control-thumb-shadow);
   --shadow-icon-tile: var(--shadow-icon-tile);
   --bg-icon-tile: var(--bg-icon-tile);
 
   /* Compact RemOS type step below Tailwind's 12px `text-xs`. */
   --text-2xs: 0.625rem;
   --text-2xs--line-height: 0.875rem;
-
-  /* Sticky note colors (pastel-ish, readable with black text in both modes) */
-  --color-sticky-yellow: #fde68a;
-  --color-sticky-peach: #ffc9a8;
-  --color-sticky-rose: #ffb3c6;
-  --color-sticky-lavender: #cdbdf5;
-  --color-sticky-mint: #b6ecc6;
-  --color-sticky-sky: #b2dbff;
 }
 
 /*
@@ -570,6 +880,7 @@
 
 @utility elevation-4 {
   background: var(--bg-inverse);
+  color: var(--text-inverse);
   border: none;
   box-shadow: var(--shadow-elevation-4);
 }
@@ -623,90 +934,116 @@
   font-weight: 400;
 }
 
-* {
-  box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+@keyframes remos-menu-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-html,
-body {
-  min-height: 100%;
+@keyframes remos-menu-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
 }
 
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
+@layer base {
+  * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+
+  html,
+  body {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--bg-desktop);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+  }
+
+  code,
+  kbd,
+  samp,
+  pre {
+    font-family: inherit;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* Scrollbars (Firefox + WebKit) — uses :root scrollbar-* tokens */
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+
+  *::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border-radius: 999px;
+    border: 2px solid var(--scrollbar-track);
+    background-clip: padding-box;
+  }
+
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
 }
 
-code,
-kbd,
-samp,
-pre {
-  font-family: inherit;
-}
+@layer components {
+  /*
+   * OS-style scrollbars: hide thumb until the scroll container is hovered (matches command palette).
+   * Apply `.os-scrollbar` to any overflow-auto region that should use this treatment.
+   */
+  .os-scrollbar {
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-track) var(--scrollbar-track);
+  }
 
-button {
-  cursor: pointer;
-}
+  .os-scrollbar:hover {
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
 
-/* Scrollbars (Firefox + WebKit) — uses :root scrollbar-* tokens */
-*::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
+  .os-scrollbar::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
 
-*::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
+  .os-scrollbar::-webkit-scrollbar-thumb {
+    background-color: transparent;
+    border: 2px solid var(--scrollbar-track);
+    border-radius: 999px;
+    background-clip: padding-box;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease;
+  }
 
-*::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb);
-  border-radius: 999px;
-  border: 2px solid var(--scrollbar-track);
-  background-clip: padding-box;
-}
+  .os-scrollbar:hover::-webkit-scrollbar-thumb {
+    background-color: var(--scrollbar-thumb);
+    border: 2px solid var(--scrollbar-track);
+    background-clip: padding-box;
+  }
 
-*::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-thumb-hover);
-}
-
-/*
- * OS-style scrollbars: hide thumb until the scroll container is hovered (matches command palette).
- * Apply `.os-scrollbar` to any overflow-auto region that should use this treatment.
- */
-.os-scrollbar {
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--scrollbar-track) var(--scrollbar-track);
-}
-
-.os-scrollbar:hover {
-  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
-}
-
-.os-scrollbar::-webkit-scrollbar-track {
-  background: var(--scrollbar-track);
-}
-
-.os-scrollbar::-webkit-scrollbar-thumb {
-  background-color: transparent;
-  border: 2px solid var(--scrollbar-track);
-  border-radius: 999px;
-  background-clip: padding-box;
-  transition:
-    background-color 200ms ease,
-    border-color 200ms ease;
-}
-
-.os-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: var(--scrollbar-thumb);
-  border: 2px solid var(--scrollbar-track);
-  background-clip: padding-box;
-}
-
-.os-scrollbar:hover::-webkit-scrollbar-thumb:hover {
-  background-color: var(--scrollbar-thumb-hover);
+  .os-scrollbar:hover::-webkit-scrollbar-thumb:hover {
+    background-color: var(--scrollbar-thumb-hover);
+  }
 }

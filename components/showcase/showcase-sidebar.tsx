@@ -1,6 +1,5 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { useState } from "react";
 
@@ -11,7 +10,6 @@ import {
   type ShowcasePageSection,
 } from "@/components/showcase/showcase-pages";
 import {
-  THEME_DOT_TRANSITION,
   ThemeSwatchDot,
   ThemeSwitcherControls,
   useThemeSwitcherControls,
@@ -59,7 +57,7 @@ export function ShowcaseSidebar({ pages, activePageId, onNavigate }: ShowcaseSid
                 type="button"
                 onClick={() => onNavigate(page.id)}
                 className={cn(
-                  "flex w-full items-center rounded px-2 py-1.5 text-left text-sm transition-colors",
+                  "flex w-full items-center rounded px-2 py-1.5 text-left text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
                   activePageId === page.id
                     ? "bg-accent/15 font-medium text-accent"
                     : "text-secondary hover:bg-gray-a3 hover:text-primary",
@@ -80,97 +78,67 @@ function ThemeAccordion() {
   const { controls, summary } = useThemeSwitcherControls();
 
   return (
-    <motion.div
-      layout
-      transition={THEME_DOT_TRANSITION}
-      className="overflow-hidden rounded-window border border-subtle/60 bg-surface-hover/40"
-    >
+    <div className="overflow-hidden rounded-window border border-subtle/60 bg-surface-hover/40">
       <button
         type="button"
         onClick={() => setExpanded((value) => !value)}
         aria-expanded={expanded}
         data-testid="showcase-theme-accordion-toggle"
-        className="flex w-full items-center gap-2 px-2.5 py-2 text-left outline-none transition-colors hover:bg-surface-hover/60 focus-visible:ring-1 focus-visible:ring-accent"
+        className="flex w-full items-center gap-2 px-2.5 py-2 text-left outline-none transition-colors hover:bg-surface-hover/60 focus-visible:ring-2 focus-visible:ring-focus"
       >
         <div className="relative flex h-5 flex-1 items-center">
-          <AnimatePresence initial={false}>
-            {expanded ? (
-              <motion.span
-                key="expanded-title"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.06 }}
-                className="absolute left-0 top-1/2 -translate-y-1/2 text-[12px] font-medium text-primary"
-              >
-                Theme
-              </motion.span>
-            ) : (
-              <motion.div
-                key="collapsed-dots"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.15 }}
-                className="absolute left-0 top-1/2 flex -translate-y-1/2 items-center gap-2"
-              >
-                <ThemeSwatchDot
-                  layoutId="theme-dot-preset"
-                  swatch={summary.preset.swatch}
-                />
-                <ThemeSwatchDot
-                  layoutId="theme-dot-mode"
-                  swatch={summary.mode.swatch}
-                />
-                <ThemeSwatchDot
-                  layoutId="theme-dot-accent"
-                  swatch={summary.accent.swatch}
-                />
-                <ThemeSwatchDot
-                  layoutId="theme-dot-background"
-                  swatch={summary.background.swatch}
-                />
-                <ThemeSwatchDot
-                  layoutId="theme-dot-font"
-                  fontGlyph={summary.font.fontGlyph}
-                />
-                <ThemeSwatchDot
-                  layoutId="theme-dot-radius"
-                  borderRadius={summary.radius.borderRadius}
-                />
-              </motion.div>
+          <span
+            aria-hidden={!expanded}
+            className={cn(
+              "absolute left-0 top-1/2 -translate-y-1/2 text-[12px] font-medium text-primary transition-opacity duration-150 motion-reduce:transition-none",
+              expanded ? "opacity-100" : "pointer-events-none opacity-0",
             )}
-          </AnimatePresence>
+          >
+            Theme
+          </span>
+          <div
+            aria-hidden={expanded}
+            className={cn(
+              "absolute left-0 top-1/2 flex -translate-y-1/2 items-center gap-2 transition-opacity duration-150 motion-reduce:transition-none",
+              expanded ? "pointer-events-none opacity-0" : "opacity-100",
+            )}
+          >
+            <ThemeSwatchDot swatch={summary.preset.swatch} />
+            <ThemeSwatchDot swatch={summary.mode.swatch} />
+            <ThemeSwatchDot swatch={summary.accent.swatch} />
+            <ThemeSwatchDot swatch={summary.background.swatch} />
+            <ThemeSwatchDot fontGlyph={summary.font.fontGlyph} />
+            <ThemeSwatchDot borderRadius={summary.radius.borderRadius} />
+          </div>
         </div>
-        <motion.span
-          animate={{ rotate: expanded ? 90 : 0 }}
-          transition={THEME_DOT_TRANSITION}
+        <span
           className="ml-auto flex text-secondary"
           aria-hidden
         >
-          <ChevronRight className="size-4" />
-        </motion.span>
+          <ChevronRight
+            className={cn(
+              "size-4 transition-transform duration-200 motion-reduce:transition-none",
+              expanded && "rotate-90",
+            )}
+          />
+        </span>
       </button>
 
-      <AnimatePresence initial={false}>
-        {expanded ? (
-          <motion.div
-            key="expanded"
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.22, ease: [0.2, 0.8, 0.2, 1] }}
-            className="overflow-hidden"
-          >
-            <ThemeSwitcherControls
-              controls={controls}
-              testIdPrefix="sidebar-theme"
-              dotLayoutIdPrefix="theme-dot"
-              className="flex flex-col gap-1 px-1.5 pb-1.5"
-            />
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
-    </motion.div>
+      <div
+        className={cn(
+          "grid transition-[grid-template-rows,opacity] duration-200 ease-out motion-reduce:transition-none",
+          expanded ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
+        )}
+        inert={!expanded || undefined}
+      >
+        <div className="overflow-hidden">
+          <ThemeSwitcherControls
+            controls={controls}
+            testIdPrefix="sidebar-theme"
+            className="flex flex-col gap-1 px-1.5 pb-1.5"
+          />
+        </div>
+      </div>
+    </div>
   );
 }

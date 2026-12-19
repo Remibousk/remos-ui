@@ -1,11 +1,15 @@
 import {
   BASE_COLOR_IDS,
   BASE_SCALES,
+  CATEGORY_COLOR_IDS,
+  CATEGORY_COLORS,
   deriveAlphaScale,
   generateChromaticScaleSet,
   generateSolidScale,
+  getContrastRatio,
   hexToRgb,
   SCALE_STEPS,
+  type ChromaticScale,
   type Scale12,
   type ThemeAppearance as BaseAppearance,
 } from "./base-scales";
@@ -540,44 +544,51 @@ export function getNeutralPalette(
   );
 }
 
+const paletteGrayScaleCache = new Map<string, ChromaticScale>();
+
 /**
- * Maps a palette's scale steps to the semantic surface roles used across RemOS.
- * Kept here so palette previews (e.g. settings, design system) can render the
- * same surfaces the running theme produces via `resolveThemeCssVars`.
+ * Returns the OKLCH-derived 12-step solid + alpha gray scale for a neutral
+ * palette. Memoized per appearance + palette ID so runtime theming and UI
+ * previews share the exact same scale without regenerating it.
+ */
+export function getPaletteGrayScale(
+  palette: NeutralPalette<string>,
+): ChromaticScale {
+  const key = `${palette.appearance}:${palette.id}`;
+  const cached = paletteGrayScaleCache.get(key);
+  if (cached) return cached;
+
+  const solid = generateSolidScale(getPaletteSeed(palette), palette.appearance, {
+    anchorBrandStep: false,
+  });
+  const alpha = deriveAlphaScale(solid);
+  const scale: ChromaticScale = { solid, alpha };
+  paletteGrayScaleCache.set(key, scale);
+  return scale;
+}
+
+/**
+ * Maps a palette's OKLCH-derived gray scale steps to the semantic surface roles
+ * used across RemOS. Reads `getPaletteGrayScale` — the exact same scale emitted
+ * by `resolveDynamicThemeVars` — so palette previews match the running theme.
  */
 export function getNeutralSurfaces(
   palette: NeutralPalette<string>,
 ): NeutralSurfaces {
-  const { scale, appearance } = palette;
-  if (appearance === "dark") {
-    return {
-      background: scale[950],
-      foreground: scale[50],
-      desktop: scale[800],
-      desktopHighlight: scale[600],
-      panel: rgba(scale[900], 0.8),
-      window: rgba(scale[700], 0.9),
-      windowForeground: scale[50],
-      windowMuted: scale[300],
-      windowBorder: rgba(scale[50], 0.08),
-      windowBorderStrong: rgba(scale[50], 0.16),
-      notesPopoverSolid: scale[700],
-      notesMutedSolid: scale[600],
-    };
-  }
+  const { solid, alpha } = getPaletteGrayScale(palette);
   return {
-    background: scale[200],
-    foreground: scale[950],
-    desktop: scale[100],
-    desktopHighlight: scale[400],
-    panel: rgba(scale[100], 0.86),
-    window: rgba(scale[50], 0.92),
-    windowForeground: scale[950],
-    windowMuted: scale[700],
-    windowBorder: rgba(scale[950], 0.1),
-    windowBorderStrong: rgba(scale[950], 0.2),
-    notesPopoverSolid: scale[50],
-    notesMutedSolid: scale[300],
+    background: solid[0],
+    foreground: solid[11],
+    desktop: solid[0],
+    desktopHighlight: solid[3],
+    panel: rgba(solid[1], 0.88),
+    window: rgba(solid[2], 0.94),
+    windowForeground: solid[11],
+    windowMuted: solid[10],
+    windowBorder: alpha[3],
+    windowBorderStrong: alpha[5],
+    notesPopoverSolid: solid[2],
+    notesMutedSolid: solid[3],
   };
 }
 
@@ -614,10 +625,16 @@ function rgba(hex: string, alpha: number) {
   return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 }
 
-function getAccessibleAccentForeground(hex: string) {
-  const { r, g, b } = hexToRgb(hex);
-  const brightness = r * 0.299 + g * 0.587 + b * 0.114;
-  return brightness > 150 ? DARK_ACCENT_FOREGROUND : LIGHT_ACCENT_FOREGROUND;
+/**
+ * Picks whichever candidate foreground (dark ink vs light ink) achieves the
+ * higher WCAG 2.1 contrast ratio against the given solid surface hex.
+ */
+export function getAccessibleAccentForeground(surfaceHex: string): string {
+  const darkContrast = getContrastRatio(surfaceHex, DARK_ACCENT_FOREGROUND);
+  const lightContrast = getContrastRatio(surfaceHex, LIGHT_ACCENT_FOREGROUND);
+  return darkContrast >= lightContrast
+    ? DARK_ACCENT_FOREGROUND
+    : LIGHT_ACCENT_FOREGROUND;
 }
 
 /**
@@ -628,149 +645,6 @@ function getAccessibleAccentForeground(hex: string) {
 function getPaletteSeed(palette: NeutralPalette<string>): string {
   return palette.scale[500];
 }
-
-const SEMANTIC_TOKENS: ThemeCssVars = {
-  // Backgrounds
-  "--bg-desktop": "var(--gray-1)",
-  "--bg-window": "color-mix(in srgb, var(--gray-1) 94%, transparent)",
-  "--bg-panel": "color-mix(in srgb, var(--gray-2) 88%, transparent)",
-  "--bg-surface": "var(--gray-3)",
-  "--bg-surface-hover": "var(--gray-4)",
-  "--bg-surface-active": "var(--gray-5)",
-  "--bg-inverse": "var(--gray-12)",
-  "--bg-overlay": "var(--gray-a6)",
-
-  // Text
-  "--text-primary": "var(--gray-12)",
-  "--text-secondary": "var(--gray-11)",
-  "--text-tertiary": "var(--gray-10)",
-  "--text-disabled": "var(--gray-8)",
-  "--text-inverse": "var(--gray-1)",
-  "--text-accent": "var(--accent-11)",
-
-  // Icons (same palette as text)
-  "--icon-primary": "var(--gray-12)",
-  "--icon-secondary": "var(--gray-11)",
-  "--icon-tertiary": "var(--gray-10)",
-  "--icon-disabled": "var(--gray-8)",
-  "--icon-inverse": "var(--gray-1)",
-  "--icon-accent": "var(--accent-10)",
-
-  // Borders
-  "--border-subtle": "var(--gray-a4)",
-  "--border-default": "var(--gray-a6)",
-  "--border-strong": "var(--gray-a7)",
-  "--border-active": "var(--gray-a8)",
-  "--border-focus": "var(--accent-9)",
-  "--border-transparent": "transparent",
-
-  // Primary button (monochrome per Radix/Geist spec)
-  "--btn-primary-bg": "var(--gray-12)",
-  "--btn-primary-hover": "var(--gray-11)",
-  "--btn-primary-text": "var(--gray-1)",
-  "--btn-primary-icon": "var(--gray-1)",
-
-  "--btn-secondary-bg": "var(--gray-2)",
-  "--btn-secondary-hover": "var(--gray-3)",
-  "--btn-secondary-active": "var(--gray-4)",
-  "--btn-secondary-border": "var(--gray-a6)",
-  "--btn-secondary-text": "var(--gray-12)",
-
-  "--btn-ghost-bg": "transparent",
-  "--btn-ghost-hover": "var(--gray-a3)",
-  "--btn-ghost-active": "var(--gray-a4)",
-  "--btn-ghost-text": "var(--gray-11)",
-
-  // Inputs
-  "--input-bg": "var(--gray-1)",
-  "--input-bg-hover": "var(--gray-2)",
-  "--input-border": "var(--border-default)",
-  "--input-border-hover": "var(--border-strong)",
-  "--input-text": "var(--text-primary)",
-  "--input-placeholder": "var(--text-tertiary)",
-
-  // Accent (user-selectable brand color)
-  "--accent-bg": "var(--accent-2)",
-  "--accent-border": "var(--accent-6)",
-  "--accent-solid": "var(--accent-9)",
-  "--accent-solid-hover": "var(--accent-10)",
-
-  // Status — success
-  "--success-bg": "var(--green-2)",
-  "--success-border": "var(--green-6)",
-  "--success-solid": "var(--green-9)",
-  "--success-text": "var(--green-11)",
-
-  // Status — warning
-  "--warning-bg": "var(--amber-2)",
-  "--warning-border": "var(--amber-6)",
-  "--warning-solid": "var(--amber-9)",
-  "--warning-text": "var(--amber-11)",
-
-  // Status — danger
-  "--danger-bg": "var(--red-2)",
-  "--danger-border": "var(--red-6)",
-  "--danger-solid": "var(--red-9)",
-  "--danger-solid-hover": "var(--red-10)",
-  "--danger-text": "var(--red-11)",
-
-  // Elevation shadows — alpha scale keeps them theme-aware.
-  "--shadow-elevation-1": "0 8px 30px var(--gray-a3)",
-  "--shadow-elevation-2": "0 12px 40px var(--gray-a4)",
-  "--shadow-elevation-3": "0 4px 14px var(--gray-a5)",
-  "--shadow-elevation-4": "0 2px 10px var(--gray-a6)",
-};
-
-/**
- * Legacy token aliases — kept so existing class names continue to work
- * during incremental usage-site migration. Removed in Phase 5.
- */
-const LEGACY_ALIASES: ThemeCssVars = {
-  "--background": "var(--bg-desktop)",
-  "--foreground": "var(--text-primary)",
-  "--desktop": "var(--bg-desktop)",
-  "--desktop-highlight": "var(--bg-surface-hover)",
-  "--panel": "var(--bg-panel)",
-  "--window": "var(--bg-window)",
-  "--window-foreground": "var(--text-primary)",
-  "--window-muted": "var(--text-secondary)",
-  "--window-border": "var(--border-subtle)",
-  "--window-border-strong": "var(--border-default)",
-  "--accent": "var(--accent-solid)",
-  "--accent-text": "var(--text-accent)",
-  "--selection": "var(--accent-a3)",
-  "--danger": "var(--danger-solid)",
-  "--notesPopoverSolid": "var(--gray-3)",
-  "--notesMutedSolid": "var(--gray-4)",
-  "--menubar-button": "transparent",
-  "--menubar-button-hover": "var(--accent-solid)",
-  "--menubar-button-text": "var(--text-primary)",
-  "--menubar-button-text-hover": "var(--text-inverse)",
-  "--menubar-button-inactive": "transparent",
-  "--menubar-icon-button-hover": "var(--gray-a4)",
-  "--button-primary-bg": "var(--accent-solid)",
-  "--button-primary-bg-hover": "var(--accent-7)",
-  "--button-primary-bg-active": "var(--accent-8)",
-  "--button-primary-border": "transparent",
-  "--button-primary-border-hover": "var(--accent-solid)",
-  "--button-primary-foreground": "var(--accent-foreground)",
-  "--button-primary-ring": "var(--accent-a6)",
-  // ShadCN base tokens mapped onto the new semantic layer.
-  "--card": "var(--bg-surface)",
-  "--card-foreground": "var(--text-primary)",
-  "--popover": "var(--bg-surface)",
-  "--popover-foreground": "var(--text-primary)",
-  "--primary": "var(--accent-solid)",
-  "--primary-foreground": "var(--text-inverse)",
-  "--secondary": "var(--bg-surface)",
-  "--secondary-foreground": "var(--text-primary)",
-  "--muted": "var(--bg-surface-hover)",
-  "--muted-foreground": "var(--text-secondary)",
-  "--destructive": "var(--danger-solid)",
-  "--border": "var(--border-subtle)",
-  "--input": "var(--border-default)",
-  "--ring": "var(--border-focus)",
-};
 
 function emitChromaticScaleVars(
   prefix: string,
@@ -788,11 +662,9 @@ function emitChromaticScaleVars(
 
 /**
  * Returns only the vars that vary with theme settings: the gray + accent
- * scales, the accessible accent-foreground, and the legacy `--neutral-*`
- * scale. The frozen chromatic scales (blue/green/amber/red), semantic
- * tokens, and legacy aliases are invariant and baked into `:root {}` in
- * `app/globals.css` — re-emitting them on every theme update is wasted
- * DOM work.
+ * scales, the WCAG-selected accent foreground (evaluated against the generated
+ * `--accent-9` solid step), the legacy `--neutral-*` scale, font, and radii.
+ * Invariant semantic mappings and legacy aliases live once in `app/globals.css`.
  */
 export function resolveDynamicThemeVars(
   theme: ThemeSettings,
@@ -800,13 +672,9 @@ export function resolveDynamicThemeVars(
 ): ThemeCssVars {
   const palette = getNeutralPalette(theme.neutral, appearance);
   const accentHex = getAccentColor(theme.accent);
-  const accentForeground = getAccessibleAccentForeground(accentHex);
 
-  const graySolid = generateSolidScale(getPaletteSeed(palette), appearance, {
-    anchorBrandStep: false,
-  });
-  const grayAlpha = deriveAlphaScale(graySolid);
-  const grayVars = emitChromaticScaleVars("gray", graySolid, grayAlpha);
+  const grayScale = getPaletteGrayScale(palette);
+  const grayVars = emitChromaticScaleVars("gray", grayScale.solid, grayScale.alpha);
 
   const accentSet = generateChromaticScaleSet(accentHex);
   const accentScale = accentSet[appearance as BaseAppearance];
@@ -815,6 +683,7 @@ export function resolveDynamicThemeVars(
     accentScale.solid,
     accentScale.alpha,
   );
+  const accentForeground = getAccessibleAccentForeground(accentScale.solid[8]);
 
   const legacyNeutralVars = Object.fromEntries(
     NEUTRAL_SCALE_STEPS.map((step) => [`--neutral-${step}`, palette.scale[step]]),
@@ -834,10 +703,10 @@ export function resolveDynamicThemeVars(
 }
 
 /**
- * Returns the complete set of theme CSS vars — dynamic + frozen chromatic
- * scales + semantic tokens + legacy aliases. Used by design-system previews
- * and tests that need a full snapshot. The runtime applier should prefer
- * `resolveDynamicThemeVars` (see `applyThemeCssVars`).
+ * Returns all theme- and appearance-varying Tier-1 CSS vars: dynamic gray +
+ * accent scales, static status scales (solid + alpha), `--danger-foreground`,
+ * and the 7-hue category color scale. Semantic tokens and legacy aliases stay
+ * in `app/globals.css` as the single source of truth.
  */
 export function resolveThemeCssVars(
   theme: ThemeSettings,
@@ -855,11 +724,23 @@ export function resolveThemeCssVars(
     );
   }
 
+  const categoryVars: ThemeCssVars = {};
+  for (const hue of CATEGORY_COLOR_IDS) {
+    const step = CATEGORY_COLORS[hue][appearance as BaseAppearance];
+    categoryVars[`--category-${hue}`] = step.solid;
+    categoryVars[`--category-${hue}-20`] = step.alpha20;
+    categoryVars[`--category-${hue}-60`] = step.alpha60;
+  }
+
+  const dangerForeground = getAccessibleAccentForeground(
+    BASE_SCALES.red[appearance as BaseAppearance].solid[8],
+  );
+
   return {
     ...dynamic,
     ...chromaticVars,
-    ...SEMANTIC_TOKENS,
-    ...LEGACY_ALIASES,
+    ...categoryVars,
+    "--danger-foreground": dangerForeground,
   };
 }
 
@@ -876,4 +757,5 @@ export function applyThemeCssVars(
   target.style.colorScheme = appearance;
   target.dataset.themeMode = theme.mode;
   target.dataset.themeAppearance = appearance;
+  target.classList.toggle("dark", appearance === "dark");
 }

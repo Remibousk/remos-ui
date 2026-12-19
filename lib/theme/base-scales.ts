@@ -115,6 +115,33 @@ export function oklchToHex(c: OKLCH): string {
   return rgbToHex(oklabToRgb(oklchToOklab(c)));
 }
 
+/* ------------------------------------------------------------------ */
+/* WCAG 2.1 luminance & contrast                                      */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Relative luminance per WCAG 2.1 (0 = black, 1 = white).
+ */
+export function getRelativeLuminance(hex: string): number {
+  const { r, g, b } = hexToRgb(hex);
+  return (
+    0.2126 * srgbToLinear(r) +
+    0.7152 * srgbToLinear(g) +
+    0.0722 * srgbToLinear(b)
+  );
+}
+
+/**
+ * Contrast ratio between two hex colors per WCAG 2.1 (range: 1 to 21).
+ */
+export function getContrastRatio(hexA: string, hexB: string): number {
+  const lumA = getRelativeLuminance(hexA);
+  const lumB = getRelativeLuminance(hexB);
+  const lighter = Math.max(lumA, lumB);
+  const darker = Math.min(lumA, lumB);
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
 function toScale12<T>(arr: readonly T[]): Scale12<T> {
   if (arr.length !== 12) {
     throw new Error(`Expected 12 scale steps, got ${arr.length}`);
@@ -256,3 +283,71 @@ export const BASE_SCALES: Record<BaseColorId, ChromaticScaleSet> = {
  */
 export const SCALE_STEPS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] as const;
 export type ScaleStep = (typeof SCALE_STEPS)[number];
+
+/* ------------------------------------------------------------------ */
+/* Category / Event 7-hue theme-adaptive color scale                  */
+/* ------------------------------------------------------------------ */
+
+export const CATEGORY_COLOR_IDS = [
+  "purple",
+  "blue",
+  "green",
+  "yellow",
+  "orange",
+  "red",
+  "sky",
+] as const;
+
+export type CategoryColorId = (typeof CATEGORY_COLOR_IDS)[number];
+
+export type CategoryColorStep = {
+  solid: string;
+  alpha20: string;
+  alpha60: string;
+};
+
+export type CategoryColorSet = Record<ThemeAppearance, CategoryColorStep>;
+
+function hexToRgba(hex: string, alpha: number): string {
+  const { r, g, b } = hexToRgb(hex);
+  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+}
+
+function makeCategoryStep(hex: string): CategoryColorStep {
+  return {
+    solid: hex,
+    alpha20: hexToRgba(hex, 0.2),
+    alpha60: hexToRgba(hex, 0.6),
+  };
+}
+
+export const CATEGORY_COLORS: Record<CategoryColorId, CategoryColorSet> = {
+  purple: {
+    light: makeCategoryStep("#a55fff"),
+    dark: makeCategoryStep("#b57eff"),
+  },
+  blue: {
+    light: makeCategoryStep("#5258ff"),
+    dark: makeCategoryStep("#7584ff"),
+  },
+  green: {
+    light: makeCategoryStep("#4a8336"),
+    dark: makeCategoryStep("#82bd6c"),
+  },
+  yellow: {
+    light: makeCategoryStep("#d19c00"),
+    dark: makeCategoryStep("#ffe40d"),
+  },
+  orange: {
+    light: makeCategoryStep("#e05e17"),
+    dark: makeCategoryStep("#f19546"),
+  },
+  red: {
+    light: makeCategoryStep("#e14221"),
+    dark: makeCategoryStep("#fb866f"),
+  },
+  sky: {
+    light: makeCategoryStep("#3c787e"),
+    dark: makeCategoryStep("#62adaf"),
+  },
+};
