@@ -34,6 +34,7 @@ import {
   setTheme,
   ThemeProvider,
   useSettings,
+  useTheme,
 } from "@/lib/theme/use-theme";
 
 const DARK_SAMPLE_THEME: ThemeSettings = {
@@ -383,5 +384,37 @@ describe("ThemeProvider hydration and cross-tab sync", () => {
       "light:coral:forest:paper:inter:md",
     );
     expect(document.documentElement.classList.contains("dark")).toBe(false);
+  });
+
+  it("exposes theme, resolvedAppearance, and setTheme via useTheme()", () => {
+    function UseThemeProbe() {
+      const { theme, resolvedAppearance, setTheme: updateTheme } = useTheme();
+      return (
+        <div>
+          <span data-testid="use-theme-state">
+            {`${theme.mode}:${resolvedAppearance}`}
+          </span>
+          <button
+            type="button"
+            onClick={() => updateTheme(DARK_SAMPLE_THEME)}
+          >
+            Switch
+          </button>
+        </div>
+      );
+    }
+
+    render(
+      <ThemeProvider>
+        <UseThemeProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("use-theme-state").textContent).toBe("light:light");
+    act(() => {
+      screen.getByRole("button", { name: "Switch" }).click();
+    });
+    expect(screen.getByTestId("use-theme-state").textContent).toBe("dark:dark");
+    expect(document.documentElement.classList.contains("dark")).toBe(true);
   });
 });

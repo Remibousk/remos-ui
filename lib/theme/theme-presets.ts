@@ -213,6 +213,8 @@ export const THEME_LOOK_PRESETS: readonly ThemeLookPreset[] = [
   ),
 ];
 
+export const THEME_PRESETS = THEME_LOOK_PRESETS;
+
 function accentsEqual(a: ThemeAccent, b: ThemeAccent): boolean {
   if (a.mode === "preset" && b.mode === "preset") {
     return a.presetId === b.presetId;

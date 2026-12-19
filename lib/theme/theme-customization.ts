@@ -21,7 +21,7 @@ export const NEUTRAL_SCALE_STEPS = [
 export type NeutralScaleStep = (typeof NEUTRAL_SCALE_STEPS)[number];
 export type NeutralScale = Record<NeutralScaleStep, string>;
 
-type NeutralSurfaces = {
+export type NeutralSurfaces = {
   background: string;
   foreground: string;
   desktop: string;
@@ -114,7 +114,7 @@ export type ThemeSettings = {
   radius: ThemeRadius;
 };
 
-type AccentPreset = {
+export type AccentPreset = {
   id: AccentPresetId;
   label: string;
   color: string;
@@ -209,7 +209,7 @@ export const FONT_PRESETS: readonly FontPreset[] = [
  * Radius presets. Each preset selects one step from both the component and
  * window radius scales — they always move together, so a compact window
  * (Small) pairs with compact controls, and so on. Values match the Tier 1
- * CSS vars defined in `app/globals.css` (`--radius-*` and
+ * CSS vars defined in `styles/remos-ui.css` (`--radius-*` and
  * `--radius-window-*`) so either the preset value or the Tier 1 var is
  * interchangeable at a given step.
  */
@@ -221,7 +221,7 @@ export const RADIUS_PRESETS: readonly RadiusPreset[] = [
   { id: "full", label: "Full", component: "9999px", window: "24px" },
 ] as const;
 
-const DARK_NEUTRAL_PALETTES: readonly NeutralPalette<DarkNeutralPaletteId>[] = [
+export const DARK_NEUTRAL_PALETTES: readonly NeutralPalette<DarkNeutralPaletteId>[] = [
   {
     id: "graphite",
     label: "Graphite",
@@ -357,7 +357,7 @@ const DARK_NEUTRAL_PALETTES: readonly NeutralPalette<DarkNeutralPaletteId>[] = [
   },
 ] as const;
 
-const LIGHT_NEUTRAL_PALETTES: readonly NeutralPalette<LightNeutralPaletteId>[] = [
+export const LIGHT_NEUTRAL_PALETTES: readonly NeutralPalette<LightNeutralPaletteId>[] = [
   {
     id: "paper",
     label: "Paper",
@@ -664,7 +664,7 @@ function emitChromaticScaleVars(
  * Returns only the vars that vary with theme settings: the gray + accent
  * scales, the WCAG-selected accent foreground (evaluated against the generated
  * `--accent-9` solid step), the legacy `--neutral-*` scale, font, and radii.
- * Invariant semantic mappings and legacy aliases live once in `app/globals.css`.
+ * Invariant semantic mappings and legacy aliases live once in `styles/remos-ui.css`.
  */
 export function resolveDynamicThemeVars(
   theme: ThemeSettings,
@@ -706,7 +706,7 @@ export function resolveDynamicThemeVars(
  * Returns all theme- and appearance-varying Tier-1 CSS vars: dynamic gray +
  * accent scales, static status scales (solid + alpha), `--danger-foreground`,
  * and the 7-hue category color scale. Semantic tokens and legacy aliases stay
- * in `app/globals.css` as the single source of truth.
+ * in `styles/remos-ui.css` as the single source of truth.
  */
 export function resolveThemeCssVars(
   theme: ThemeSettings,
