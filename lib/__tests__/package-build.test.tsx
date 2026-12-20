@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { act, render, screen } from "@testing-library/react";
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const rootDir = process.cwd();
 const distDir = path.resolve(rootDir, "dist");
@@ -353,6 +353,7 @@ describe("@remos/ui package build smoke tests", () => {
       "isThemeSettings",
       "sanitizeThemeSettings",
       "parseStoredTheme",
+      "resolveDefaultTheme",
       "resolveThemeAppearance",
       "resolveThemeCssVars",
       "resolveDynamicThemeVars",
@@ -388,6 +389,22 @@ describe("@remos/ui package build smoke tests", () => {
     const inlineScript = scriptMod.getThemeInitScript();
     expect(typeof inlineScript).toBe("string");
     expect(inlineScript).toContain(scriptMod.THEME_STORAGE_KEY);
+
+    const withDefault = scriptMod.getThemeInitScript({
+      defaultTheme: { mode: "system" },
+    });
+    expect(withDefault).toContain('"defaultMode":"system"');
+
+    const themeDts = fs.readFileSync(path.join(distDir, "theme.d.ts"), "utf8");
+    const scriptDts = fs.readFileSync(
+      path.join(distDir, "theme-script.d.ts"),
+      "utf8",
+    );
+    expect(scriptDts).toContain("ThemeSettingsInput");
+    expect(scriptDts).toContain("resolveDefaultTheme");
+    expect(scriptDts).toMatch(/defaultTheme\?: ThemeSettingsInput/);
+    expect(themeDts).toContain("ThemeProviderProps");
+    expect(themeDts).toContain("ThemeSettingsInput");
   });
 
   it("shares a single theme store between dist/index.mjs and dist/theme.mjs", async () => {
@@ -433,6 +450,38 @@ describe("@remos/ui package build smoke tests", () => {
     act(() => {
       setTheme(DEFAULT_THEME_SETTINGS);
     });
+  });
+
+  it("applies ThemeProvider defaultTheme from dist/theme.mjs without writing it to storage", async () => {
+    const themeMod = await import(
+      pathToFileURL(path.join(distDir, "theme.mjs")).href
+    );
+    const { ThemeProvider, useTheme, THEME_STORAGE_KEY } = themeMod;
+
+    window.localStorage.clear();
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+
+    function DefaultProbe() {
+      const { theme } = useTheme();
+      return (
+        <div data-testid="default-probe">
+          {`${theme.mode}:${theme.neutral.lightPaletteId}:${theme.neutral.darkPaletteId}`}
+        </div>
+      );
+    }
+
+    render(
+      <ThemeProvider defaultTheme={{ mode: "system", neutral: { darkPaletteId: "slate" } }}>
+        <DefaultProbe />
+      </ThemeProvider>,
+    );
+
+    expect(screen.getByTestId("default-probe").textContent).toBe(
+      "system:paper:slate",
+    );
+    expect(setItem).not.toHaveBeenCalled();
+    expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBeNull();
+    setItem.mockRestore();
   });
 
   it("ships dist/styles.css with core tokens and @custom-variant dark without showcase-only leftovers", () => {

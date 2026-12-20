@@ -11,12 +11,8 @@ import "@/app/globals.css";
 
 import { gtWalsheim } from "@remoui/gt-walsheim";
 import { ThemeProvider } from "@/lib/theme/use-theme";
-import {
-  DEFAULT_THEME_SETTINGS,
-  resolveThemeAppearance,
-  resolveThemeCssVars,
-} from "@/lib/theme/theme-customization";
 import { getThemeInitScript } from "@/lib/theme/theme-script";
+import type { ThemeSettingsInput } from "@/lib/theme/theme-validation";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 const ebGaramond = EB_Garamond({
@@ -51,42 +47,38 @@ export const metadata: Metadata = {
     "A portable two-tier design token system, runtime theme engine, and Tailwind v4 + Radix component primitives.",
 };
 
+// App-level default theme: follow the OS. Light renders Morning Press (Paper +
+// Coral); dark renders its paired Forest neutrals. Users who never touch the
+// theme controls keep following this default; nothing is written to storage
+// until they change something.
+const SHOWCASE_DEFAULT_THEME: ThemeSettingsInput = { mode: "system" };
+
 export default function RootLayout({ children }: { children: ReactNode }) {
-  // Server-render the default theme's CSS vars inline on <html> so first paint
-  // matches the client's initial render. A blocking pre-paint script in <head>
-  // overrides appearance, `.dark`, and cached CSS vars before paint when a
-  // persisted theme exists.
-  const appearance = resolveThemeAppearance(DEFAULT_THEME_SETTINGS);
-  const htmlClassName = [
-    fontVariableClassName,
-    ...(appearance === "dark" ? ["dark"] : []),
-  ].join(" ");
-  const themeStyles = {
-    ...resolveThemeCssVars(DEFAULT_THEME_SETTINGS, appearance),
-    colorScheme: appearance,
-  };
-  const themeInitScript = getThemeInitScript();
+  // The blocking pre-paint script in <head> resolves the stored theme (or the
+  // default above, via prefers-color-scheme) and sets `.dark`,
+  // data-theme-* and the theme's CSS vars on <html> before first paint.
+  // ThemeProvider's store starts from the same resolution, so it never
+  // repaints a different mode. suppressHydrationWarning covers the attributes
+  // the script adds to <html>.
+  const themeInitScript = getThemeInitScript({
+    defaultTheme: SHOWCASE_DEFAULT_THEME,
+  });
 
   return (
     // Font variable classes (--font-inter, …) live on <html> so they share an
-    // element with --font-sans (set via inline style here and via
+    // element with --font-sans (set by the pre-paint script and by
     // applyThemeCssVars at runtime). CSS custom-property substitution resolves
     // at the declaring element, so --font-sans's inner var(--font-X) only
     // resolves when --font-X is defined on the same element.
     // --font-gt-walsheim is only present when the local files exist.
-    <html
-      lang="en"
-      className={htmlClassName}
-      style={themeStyles}
-      data-theme-mode={DEFAULT_THEME_SETTINGS.mode}
-      data-theme-appearance={appearance}
-      suppressHydrationWarning
-    >
+    <html lang="en" className={fontVariableClassName} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider defaultTheme={SHOWCASE_DEFAULT_THEME}>
+          {children}
+        </ThemeProvider>
       </body>
     </html>
   );
