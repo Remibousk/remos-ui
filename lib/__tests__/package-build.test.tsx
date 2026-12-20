@@ -44,6 +44,9 @@ describe("@remos/ui package build smoke tests", () => {
     expect(pkg.name).toBe("@remos/ui");
     expect(pkg.private).toBe(false);
     expect(pkg.files).toEqual(expect.arrayContaining(["dist", "README.md"]));
+    expect(
+      (pkg as unknown as { scripts?: Record<string, string> }).scripts?.prepare,
+    ).toContain("build:lib");
 
     for (const file of expectedFiles) {
       expect(fs.existsSync(path.join(distDir, file))).toBe(true);
@@ -98,6 +101,17 @@ describe("@remos/ui package build smoke tests", () => {
       "AlertDialogFooter",
       "AlertDialogAction",
       "AlertDialogCancel",
+      // AppShell & Sidebar
+      "AppShell",
+      "AppSidebar",
+      "AppSidebarHeader",
+      "AppSidebarContent",
+      "AppSidebarGroup",
+      "AppSidebarItem",
+      "AppSidebarFooter",
+      "AppSidebarToggle",
+      "AppMain",
+      "useAppShell",
       // Badge & Chip
       "Badge",
       "badgeVariants",
@@ -118,6 +132,14 @@ describe("@remos/ui package build smoke tests", () => {
       "ButtonGroup",
       "buttonGroupVariants",
       "buttonGroupItemVariants",
+      // Calendar, DateInput & DateRangePicker
+      "Calendar",
+      "DateInput",
+      "DateRangePicker",
+      "dateRangeTriggerVariants",
+      "focusCalendarTabStop",
+      "formatIsoDate",
+      "parseDateString",
       // Checkbox
       "Checkbox",
       "checkboxVariants",
@@ -125,6 +147,13 @@ describe("@remos/ui package build smoke tests", () => {
       "Collapsible",
       "CollapsibleTrigger",
       "CollapsibleContent",
+      // ColorSwatchPicker
+      "ColorSwatchPicker",
+      "colorSwatchTriggerVariants",
+      "REMOS_CATEGORY_SWATCHES",
+      // Combobox
+      "Combobox",
+      "comboboxContainerVariants",
       // ConfirmDialog
       "ConfirmDialog",
       // Dialog
@@ -268,6 +297,25 @@ describe("@remos/ui package build smoke tests", () => {
       "CollapsibleContentProps",
       "EmptyStateProps",
       "EmptyStateSize",
+      "CalendarProps",
+      "CalendarSingleProps",
+      "CalendarRangeProps",
+      "DateRange",
+      "DateInputProps",
+      "DateRangePickerProps",
+      "DateRangePreset",
+      "ColorSwatchOption",
+      "ColorSwatchPickerProps",
+      "ComboboxOption",
+      "ComboboxProps",
+      "ComboboxSingleProps",
+      "ComboboxMultipleProps",
+      "AppShellProps",
+      "AppShellContextValue",
+      "AppSidebarProps",
+      "AppSidebarItemProps",
+      "AppSidebarToggleProps",
+      "AppMainProps",
     ];
 
     for (const typeName of expectedTypeDeclarations) {

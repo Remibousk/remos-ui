@@ -56,6 +56,10 @@ const AlertPage = lazyPage(
   () => import("@/components/showcase/pages/alert-page"),
   "AlertPage",
 );
+const AppShellPage = lazyPage(
+  () => import("@/components/showcase/pages/app-shell-page"),
+  "AppShellPage",
+);
 const BadgeChipPage = lazyPage(
   () => import("@/components/showcase/pages/badge-chip-page"),
   "BadgeChipPage",
@@ -72,6 +76,10 @@ const ButtonGroupPage = lazyPage(
   () => import("@/components/showcase/pages/button-group-page"),
   "ButtonGroupPage",
 );
+const CalendarDatePage = lazyPage(
+  () => import("@/components/showcase/pages/calendar-date-page"),
+  "CalendarDatePage",
+);
 const CheckboxPage = lazyPage(
   () => import("@/components/showcase/pages/checkbox-page"),
   "CheckboxPage",
@@ -79,6 +87,14 @@ const CheckboxPage = lazyPage(
 const CollapsiblePage = lazyPage(
   () => import("@/components/showcase/pages/collapsible-page"),
   "CollapsiblePage",
+);
+const ColorSwatchPickerPage = lazyPage(
+  () => import("@/components/showcase/pages/color-swatch-picker-page"),
+  "ColorSwatchPickerPage",
+);
+const ComboboxPage = lazyPage(
+  () => import("@/components/showcase/pages/combobox-page"),
+  "ComboboxPage",
 );
 const DialogPage = lazyPage(
   () => import("@/components/showcase/pages/dialog-page"),
@@ -152,12 +168,16 @@ const PAGES: ShowcasePageDef[] = [
   { id: "radius", label: "Radius", description: "Corner radius scale & presets", section: "foundations", component: RadiusPage },
   { id: "presets", label: "Presets", description: "Named looks across every theme", section: "foundations", component: PresetsPage },
   { id: "alert", label: "Alert", description: "Status cards & banners", section: "components", component: AlertPage },
+  { id: "app-shell", label: "App Shell", description: "Collapsible rail & inset canvas", section: "components", component: AppShellPage },
   { id: "badge-chip", label: "Badge & Chip", description: "Status pills & filter chips", section: "components", component: BadgeChipPage },
   { id: "breadcrumb", label: "Breadcrumb", description: "Path navigation", section: "components", component: BreadcrumbPage },
   { id: "button", label: "Button", description: "Variants & sizes", section: "components", component: ButtonPage },
   { id: "button-group", label: "Button Group", description: "Segmented actions", section: "components", component: ButtonGroupPage },
+  { id: "calendar-date", label: "Calendar & Date Pickers", description: "Calendar, date input, and range picker", section: "components", component: CalendarDatePage },
   { id: "checkbox", label: "Checkbox", description: "Square & circle toggles", section: "components", component: CheckboxPage },
   { id: "collapsible", label: "Collapsible", description: "Expandable disclosure regions", section: "components", component: CollapsiblePage },
+  { id: "color-swatch-picker", label: "Color Swatch Picker", description: "Accessible palette & category picker", section: "components", component: ColorSwatchPickerPage },
+  { id: "combobox", label: "Combobox", description: "Searchable single & multi-select", section: "components", component: ComboboxPage },
   { id: "dialog", label: "Dialog", description: "Modal, alert, and confirm dialogs", section: "components", component: DialogPage },
   { id: "dropdown-menu", label: "Dropdown Menu", description: "Radix-based menu", section: "components", component: DropdownMenuPage },
   { id: "empty-state", label: "Empty State", description: "Zero-data placeholder pattern", section: "components", component: EmptyStatePage },
