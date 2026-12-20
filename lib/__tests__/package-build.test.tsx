@@ -75,20 +75,40 @@ describe("@remos/ui package build smoke tests", () => {
     expect(scriptJs).not.toMatch(/from\s+["']react["']/);
   });
 
-  it("exports all 9 primitives, ThemeSwitcherControls, and cn from dist/index.mjs", async () => {
+  it("exports all primitives, ThemeSwitcherControls, and cn from dist/index.mjs and dist/index.d.ts", async () => {
     const ui = await import(pathToFileURL(path.join(distDir, "index.mjs")).href);
+    const indexDts = fs.readFileSync(path.join(distDir, "index.d.ts"), "utf8");
 
     const expectedUiExports = [
+      // Alert
+      "Alert",
+      "AlertTitle",
+      "AlertDescription",
+      "AlertActions",
+      "alertVariants",
+      // Badge & Chip
+      "Badge",
+      "badgeVariants",
+      "Chip",
+      "chipVariants",
+      // Breadcrumb
+      "Breadcrumb",
+      "BreadcrumbList",
+      "BreadcrumbItem",
+      "BreadcrumbLink",
+      "BreadcrumbPage",
+      "BreadcrumbSeparator",
+      "BreadcrumbEllipsis",
       // Button
       "Button",
       "buttonVariants",
-      // IconButton
-      "IconButton",
-      "iconButtonVariants",
       // ButtonGroup
       "ButtonGroup",
       "buttonGroupVariants",
       "buttonGroupItemVariants",
+      // Checkbox
+      "Checkbox",
+      "checkboxVariants",
       // DropdownMenu
       "DropdownMenu",
       "DropdownMenuTrigger",
@@ -105,24 +125,58 @@ describe("@remos/ui package build smoke tests", () => {
       "DropdownMenuSubContent",
       "DropdownMenuSubTrigger",
       "DropdownMenuRadioGroup",
-      // Switch
-      "Switch",
-      // Slider
-      "Slider",
-      // Breadcrumb
-      "Breadcrumb",
-      "BreadcrumbList",
-      "BreadcrumbItem",
-      "BreadcrumbLink",
-      "BreadcrumbPage",
-      "BreadcrumbSeparator",
-      "BreadcrumbEllipsis",
+      // Field & Label
+      "Field",
+      "FieldLabel",
+      "FieldControl",
+      "FieldDescription",
+      "FieldError",
+      "useFieldContext",
+      "useFieldControlProps",
+      "Label",
+      // IconButton
+      "IconButton",
+      "iconButtonVariants",
+      // Input, Textarea & SearchInput
+      "Input",
+      "inputVariants",
+      "Textarea",
+      "textareaVariants",
+      "SearchInput",
+      // Select
+      "Select",
+      "SelectGroup",
+      "SelectValue",
+      "SelectTrigger",
+      "SelectContent",
+      "SelectLabel",
+      "SelectItem",
+      "SelectSeparator",
+      "SelectScrollUpButton",
+      "SelectScrollDownButton",
+      "selectTriggerVariants",
       // SelectorTile
       "SelectorTile",
       "TileIconButton",
+      // Separator
+      "Separator",
+      // Skeleton
+      "Skeleton",
+      "SkeletonText",
+      "skeletonVariants",
+      // Slider
+      "Slider",
       // Spinner
       "Spinner",
       "spinnerVariants",
+      // Switch
+      "Switch",
+      // Tooltip
+      "TooltipProvider",
+      "Tooltip",
+      "TooltipTrigger",
+      "TooltipContent",
+      "TooltipArrow",
       // Theme switcher controls & utility
       "ThemeSwitcherControls",
       "ThemeSwitcherDropdownItem",
@@ -133,6 +187,28 @@ describe("@remos/ui package build smoke tests", () => {
 
     for (const symbol of expectedUiExports) {
       expect(ui[symbol], `Missing export ${symbol} from dist/index.mjs`).toBeDefined();
+      expect(indexDts, `Missing declaration ${symbol} in dist/index.d.ts`).toContain(symbol);
+    }
+
+    const expectedTypeDeclarations = [
+      "InputProps",
+      "TextareaProps",
+      "SearchInputProps",
+      "LabelProps",
+      "FieldProps",
+      "CheckboxProps",
+      "SelectTriggerProps",
+      "BadgeProps",
+      "ChipProps",
+      "AlertProps",
+      "SeparatorProps",
+      "TooltipProps",
+      "SkeletonProps",
+      "SkeletonTextProps",
+    ];
+
+    for (const typeName of expectedTypeDeclarations) {
+      expect(indexDts, `Missing type ${typeName} in dist/index.d.ts`).toContain(typeName);
     }
 
     expect(ui.cn("px-2", "px-4", "rounded-window", "rounded-window-lg")).toBe(
