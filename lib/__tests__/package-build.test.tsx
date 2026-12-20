@@ -343,6 +343,11 @@ describe("@remos/ui package build smoke tests", () => {
       "DEFAULT_THEME_SETTINGS",
       "THEME_PRESETS",
       "THEME_LOOK_PRESETS",
+      "THEME_LOOK_PRESET_IDS",
+      "getThemeLookPreset",
+      "matchThemeLookPreset",
+      "themesMatchPreset",
+      "getThemeLookPresetSwatch",
       "DARK_NEUTRAL_PALETTES",
       "LIGHT_NEUTRAL_PALETTES",
       "ACCENT_PRESETS",
@@ -391,9 +396,22 @@ describe("@remos/ui package build smoke tests", () => {
     expect(inlineScript).toContain(scriptMod.THEME_STORAGE_KEY);
 
     const withDefault = scriptMod.getThemeInitScript({
-      defaultTheme: { mode: "system" },
+      defaultTheme: scriptMod.getThemeLookPreset("morning-press-forest").settings,
     });
     expect(withDefault).toContain('"defaultMode":"system"');
+
+    const pairedPreset = scriptMod.getThemeLookPreset("morning-press-forest");
+    expect(pairedPreset.appearance).toBe("system");
+    expect(pairedPreset.settings).toEqual({
+      mode: "system",
+      accent: { mode: "preset", presetId: "coral" },
+      neutral: { lightPaletteId: "paper", darkPaletteId: "forest" },
+      font: { presetId: "inter" },
+      radius: { presetId: "md" },
+    });
+    expect(scriptMod.matchThemeLookPreset(pairedPreset.settings)?.id).toBe(
+      "morning-press-forest",
+    );
 
     const themeDts = fs.readFileSync(path.join(distDir, "theme.d.ts"), "utf8");
     const scriptDts = fs.readFileSync(

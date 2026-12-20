@@ -1,11 +1,23 @@
 import {
   getAccentColor,
   type ThemeAccent,
-  type ThemeAppearance,
+  type ThemeMode,
   type ThemeSettings,
-} from "@/lib/theme/theme-customization";
+} from "./theme-customization";
 
 export const THEME_LOOK_PRESET_IDS = [
+  "morning-press-forest",
+  "white-cube-carbon-hour",
+  "sea-glass-dusk-watch",
+  "high-noon-smoked-oak",
+  "velvet-folio-canvas",
+  "studio-sage-forest",
+  "morning-press",
+  "white-cube",
+  "first-blush",
+  "high-noon",
+  "sea-glass",
+  "studio-sage",
   "velvet-folio",
   "carbon-hour",
   "cold-front",
@@ -13,21 +25,17 @@ export const THEME_LOOK_PRESET_IDS = [
   "ember-grove",
   "smoked-oak",
   "dusk-watch",
-  "morning-press",
-  "white-cube",
-  "first-blush",
-  "high-noon",
-  "sea-glass",
-  "studio-sage",
 ] as const;
 
 export type ThemeLookPresetId = (typeof THEME_LOOK_PRESET_IDS)[number];
+
+export type ThemeLookPresetAppearance = ThemeMode;
 
 export type ThemeLookPreset = {
   id: ThemeLookPresetId;
   name: string;
   description: string;
-  appearance: ThemeAppearance;
+  appearance: ThemeLookPresetAppearance;
   settings: ThemeSettings;
 };
 
@@ -35,13 +43,169 @@ function look(
   id: ThemeLookPresetId,
   name: string,
   description: string,
-  appearance: ThemeAppearance,
+  appearance: ThemeLookPresetAppearance,
   settings: ThemeSettings,
 ): ThemeLookPreset {
   return { id, name, description, appearance, settings };
 }
 
 export const THEME_LOOK_PRESETS: readonly ThemeLookPreset[] = [
+  look(
+    "morning-press-forest",
+    "Morning Press / Forest",
+    "Follows the OS — parchment Morning Press by day, muted Forest by night, united by coral.",
+    "system",
+    {
+      mode: "system",
+      accent: { mode: "preset", presetId: "coral" },
+      neutral: { darkPaletteId: "forest", lightPaletteId: "paper" },
+      font: { presetId: "inter" },
+      radius: { presetId: "md" },
+    },
+  ),
+  look(
+    "white-cube-carbon-hour",
+    "White Cube / Carbon Hour",
+    "Gallery white by day, charcoal by night, with tight corners and a cool sky accent.",
+    "system",
+    {
+      mode: "system",
+      accent: { mode: "preset", presetId: "sky" },
+      neutral: { darkPaletteId: "graphite", lightPaletteId: "canvas" },
+      font: { presetId: "inter" },
+      radius: { presetId: "sm" },
+    },
+  ),
+  look(
+    "sea-glass-dusk-watch",
+    "Sea Glass / Dusk Watch",
+    "Dockside harbor blues by day, blue-gray storm by night, with a clear ocean accent.",
+    "system",
+    {
+      mode: "system",
+      accent: { mode: "preset", presetId: "ocean" },
+      neutral: { darkPaletteId: "storm", lightPaletteId: "harbor" },
+      font: { presetId: "inter" },
+      radius: { presetId: "md" },
+    },
+  ),
+  look(
+    "high-noon-smoked-oak",
+    "High Noon / Smoked Oak",
+    "Sun-washed sand by day, smoked umber by night — editorial serif lit by amber.",
+    "system",
+    {
+      mode: "system",
+      accent: { mode: "preset", presetId: "amber" },
+      neutral: { darkPaletteId: "sepia", lightPaletteId: "dune" },
+      font: { presetId: "eb-garamond" },
+      radius: { presetId: "lg" },
+    },
+  ),
+  look(
+    "velvet-folio-canvas",
+    "Velvet Folio / Canvas",
+    "Gallery canvas by day, aubergine velvet by night, tied together with heather.",
+    "system",
+    {
+      mode: "system",
+      accent: { mode: "preset", presetId: "heather" },
+      neutral: { darkPaletteId: "velvet", lightPaletteId: "canvas" },
+      font: { presetId: "gt-walsheim" },
+      radius: { presetId: "md" },
+    },
+  ),
+  look(
+    "studio-sage-forest",
+    "Studio Sage / Forest",
+    "Soft sage studio by day, muted pine by night, trimmed in mint.",
+    "system",
+    {
+      mode: "system",
+      accent: { mode: "preset", presetId: "mint" },
+      neutral: { darkPaletteId: "forest", lightPaletteId: "atelier" },
+      font: { presetId: "figtree" },
+      radius: { presetId: "md" },
+    },
+  ),
+  look(
+    "morning-press",
+    "Morning Press",
+    "Parchment pages, coral ink — the default RemOS light look.",
+    "light",
+    {
+      mode: "light",
+      accent: { mode: "preset", presetId: "coral" },
+      neutral: { darkPaletteId: "forest", lightPaletteId: "paper" },
+      font: { presetId: "inter" },
+      radius: { presetId: "md" },
+    },
+  ),
+  look(
+    "white-cube",
+    "White Cube",
+    "Gallery white, tight corners, a sky-blue wall label.",
+    "light",
+    {
+      mode: "light",
+      accent: { mode: "preset", presetId: "sky" },
+      neutral: { darkPaletteId: "graphite", lightPaletteId: "canvas" },
+      font: { presetId: "inter" },
+      radius: { presetId: "sm" },
+    },
+  ),
+  look(
+    "first-blush",
+    "First Blush",
+    "Warm blush surfaces, rose accent, fully rounded.",
+    "light",
+    {
+      mode: "light",
+      accent: { mode: "preset", presetId: "rose" },
+      neutral: { darkPaletteId: "sepia", lightPaletteId: "bloom" },
+      font: { presetId: "figtree" },
+      radius: { presetId: "full" },
+    },
+  ),
+  look(
+    "high-noon",
+    "High Noon",
+    "Sun-washed sand, editorial serif, amber heat.",
+    "light",
+    {
+      mode: "light",
+      accent: { mode: "preset", presetId: "amber" },
+      neutral: { darkPaletteId: "sepia", lightPaletteId: "dune" },
+      font: { presetId: "eb-garamond" },
+      radius: { presetId: "lg" },
+    },
+  ),
+  look(
+    "sea-glass",
+    "Sea Glass",
+    "Dockside blues with a clear ocean accent.",
+    "light",
+    {
+      mode: "light",
+      accent: { mode: "preset", presetId: "ocean" },
+      neutral: { darkPaletteId: "storm", lightPaletteId: "harbor" },
+      font: { presetId: "inter" },
+      radius: { presetId: "md" },
+    },
+  ),
+  look(
+    "studio-sage",
+    "Studio Sage",
+    "Soft sage walls, mint trim, a working studio.",
+    "light",
+    {
+      mode: "light",
+      accent: { mode: "preset", presetId: "mint" },
+      neutral: { darkPaletteId: "forest", lightPaletteId: "atelier" },
+      font: { presetId: "figtree" },
+      radius: { presetId: "md" },
+    },
+  ),
   look(
     "velvet-folio",
     "Velvet Folio",
@@ -130,84 +294,6 @@ export const THEME_LOOK_PRESETS: readonly ThemeLookPreset[] = [
       accent: { mode: "preset", presetId: "sky" },
       neutral: { darkPaletteId: "storm", lightPaletteId: "harbor" },
       font: { presetId: "inter" },
-      radius: { presetId: "md" },
-    },
-  ),
-  look(
-    "morning-press",
-    "Morning Press",
-    "Parchment pages, coral ink — the default RemOS light look.",
-    "light",
-    {
-      mode: "light",
-      accent: { mode: "preset", presetId: "coral" },
-      neutral: { darkPaletteId: "forest", lightPaletteId: "paper" },
-      font: { presetId: "inter" },
-      radius: { presetId: "md" },
-    },
-  ),
-  look(
-    "white-cube",
-    "White Cube",
-    "Gallery white, tight corners, a sky-blue wall label.",
-    "light",
-    {
-      mode: "light",
-      accent: { mode: "preset", presetId: "sky" },
-      neutral: { darkPaletteId: "graphite", lightPaletteId: "canvas" },
-      font: { presetId: "inter" },
-      radius: { presetId: "sm" },
-    },
-  ),
-  look(
-    "first-blush",
-    "First Blush",
-    "Warm blush surfaces, rose accent, fully rounded.",
-    "light",
-    {
-      mode: "light",
-      accent: { mode: "preset", presetId: "rose" },
-      neutral: { darkPaletteId: "sepia", lightPaletteId: "bloom" },
-      font: { presetId: "figtree" },
-      radius: { presetId: "full" },
-    },
-  ),
-  look(
-    "high-noon",
-    "High Noon",
-    "Sun-washed sand, editorial serif, amber heat.",
-    "light",
-    {
-      mode: "light",
-      accent: { mode: "preset", presetId: "amber" },
-      neutral: { darkPaletteId: "sepia", lightPaletteId: "dune" },
-      font: { presetId: "eb-garamond" },
-      radius: { presetId: "lg" },
-    },
-  ),
-  look(
-    "sea-glass",
-    "Sea Glass",
-    "Dockside blues with a clear ocean accent.",
-    "light",
-    {
-      mode: "light",
-      accent: { mode: "preset", presetId: "ocean" },
-      neutral: { darkPaletteId: "storm", lightPaletteId: "harbor" },
-      font: { presetId: "inter" },
-      radius: { presetId: "md" },
-    },
-  ),
-  look(
-    "studio-sage",
-    "Studio Sage",
-    "Soft sage walls, mint trim, a working studio.",
-    "light",
-    {
-      mode: "light",
-      accent: { mode: "preset", presetId: "mint" },
-      neutral: { darkPaletteId: "forest", lightPaletteId: "atelier" },
-      font: { presetId: "figtree" },
       radius: { presetId: "md" },
     },
   ),

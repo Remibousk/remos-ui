@@ -6,7 +6,9 @@ import { Check, ChevronDown } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -39,11 +41,14 @@ import {
   getThemeLookPreset,
   getThemeLookPresetSwatch,
   matchThemeLookPreset,
+  type ThemeLookPreset,
   type ThemeLookPresetId,
 } from "@/lib/theme/theme-presets";
 import { cn } from "@/lib/utils";
 
-export type ThemeDotSwatch = string | { light: string; dark: string };
+export type ThemeDotSwatch =
+  | string
+  | { light: string; dark: string; accent?: string };
 
 export type ThemeSwitcherOption = {
   value: string;
@@ -76,6 +81,26 @@ const MODE_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
   { value: "light", label: "Light" },
   { value: "system", label: "System" },
 ];
+
+const PRESET_GROUP_LABELS: Record<ThemeMode, string> = {
+  system: "System",
+  light: "Light",
+  dark: "Dark",
+};
+
+function buildPresetSwatch(preset: ThemeLookPreset): ThemeDotSwatch {
+  const accent = getThemeLookPresetSwatch(preset);
+  if (preset.appearance !== "system") {
+    return accent;
+  }
+  const light = getNeutralSurfaces(
+    getNeutralPalette(preset.settings.neutral, "light"),
+  ).background;
+  const dark = getNeutralSurfaces(
+    getNeutralPalette(preset.settings.neutral, "dark"),
+  ).background;
+  return { light, dark, accent };
+}
 
 // Proportional radii for the 12px dropdown glyph. Using the real token values
 // on a 12px square would collapse nearby presets into the same visual circle.
@@ -137,7 +162,7 @@ export function useThemeSwitcherControls(): {
   const matchedLook = matchThemeLookPreset(theme);
   const presetLabel = matchedLook?.name ?? "Custom";
   const presetSwatch = matchedLook
-    ? getThemeLookPresetSwatch(matchedLook)
+    ? buildPresetSwatch(matchedLook)
     : accentSwatch;
 
   const controls: ThemeSwitcherControl[] = [
@@ -153,8 +178,8 @@ export function useThemeSwitcherControls(): {
       options: THEME_LOOK_PRESETS.map((preset) => ({
         value: preset.id,
         label: preset.name,
-        swatch: getThemeLookPresetSwatch(preset),
-        group: preset.appearance === "dark" ? "Dark" : "Light",
+        swatch: buildPresetSwatch(preset),
+        group: PRESET_GROUP_LABELS[preset.appearance],
       })),
     },
     {
@@ -312,6 +337,19 @@ export function ThemeSwitcherControls({
   );
 }
 
+function groupSwitcherOptions(options: ThemeSwitcherOption[]) {
+  const groups: Array<{ group?: string; items: ThemeSwitcherOption[] }> = [];
+  for (const option of options) {
+    const current = groups[groups.length - 1];
+    if (!current || current.group !== option.group) {
+      groups.push({ group: option.group, items: [option] });
+    } else {
+      current.items.push(option);
+    }
+  }
+  return groups;
+}
+
 function ThemeSwitcherDropdown({
   control,
   testId,
@@ -323,6 +361,8 @@ function ThemeSwitcherDropdown({
   triggerClassName?: string;
   contentClassName?: string;
 }) {
+  const optionGroups = groupSwitcherOptions(control.options);
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -351,25 +391,40 @@ function ThemeSwitcherDropdown({
       <DropdownMenuContent
         align="start"
         sideOffset={6}
-        className={cn("min-w-[180px]", contentClassName)}
+        className={cn(
+          "min-w-[200px] max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto",
+          contentClassName,
+        )}
       >
-        {control.options.map((option, index) => {
-          const previous = control.options[index - 1];
-          const showSeparator =
-            option.group !== undefined &&
-            previous !== undefined &&
-            option.group !== previous.group;
-          return (
-            <Fragment key={option.value}>
-              {showSeparator ? <DropdownMenuSeparator /> : null}
-              <ThemeSwitcherDropdownItem
-                option={option}
-                selected={option.value === control.value}
-                onSelect={() => control.onChange(option.value)}
-              />
-            </Fragment>
-          );
-        })}
+        {optionGroups.map((section, groupIndex) => (
+          <Fragment key={section.group ?? `ungrouped-${groupIndex}`}>
+            {groupIndex > 0 ? <DropdownMenuSeparator /> : null}
+            {section.group !== undefined ? (
+              <DropdownMenuGroup>
+                <DropdownMenuLabel className="px-2 py-1 type-2xs text-tertiary">
+                  {section.group}
+                </DropdownMenuLabel>
+                {section.items.map((option) => (
+                  <ThemeSwitcherDropdownItem
+                    key={option.value}
+                    option={option}
+                    selected={option.value === control.value}
+                    onSelect={() => control.onChange(option.value)}
+                  />
+                ))}
+              </DropdownMenuGroup>
+            ) : (
+              section.items.map((option) => (
+                <ThemeSwitcherDropdownItem
+                  key={option.value}
+                  option={option}
+                  selected={option.value === control.value}
+                  onSelect={() => control.onChange(option.value)}
+                />
+              ))
+            )}
+          </Fragment>
+        ))}
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -454,17 +509,38 @@ export function ThemeSwatchDot({
   }
 
   const isSplit = typeof swatch === "object" && swatch !== null;
-  const background = isSplit ? swatch.dark : swatch;
+  const hasAccent = isSplit && swatch.accent !== undefined;
+  const background = isSplit ? (hasAccent ? swatch.accent : swatch.dark) : swatch;
   return (
     <span
       aria-hidden
+      data-swatch-kind={hasAccent ? "paired" : isSplit ? "split" : "solid"}
       className={cn(
         "relative block size-3 shrink-0 overflow-hidden rounded-full border border-subtle shadow-[inset_0_0_0_1px_var(--gray-a4)]",
         transitionClassName,
       )}
       style={{ background }}
     >
-      {isSplit ? (
+      {hasAccent ? (
+        <>
+          <span
+            aria-hidden
+            className="absolute inset-0 block"
+            style={{
+              background: swatch.light,
+              clipPath: "polygon(0 0, 50% 0, 50% 50%, 0 50%)",
+            }}
+          />
+          <span
+            aria-hidden
+            className="absolute inset-0 block"
+            style={{
+              background: swatch.dark,
+              clipPath: "polygon(0 50%, 50% 50%, 50% 100%, 0 100%)",
+            }}
+          />
+        </>
+      ) : isSplit ? (
         <span
           aria-hidden
           className="absolute inset-0 block"
