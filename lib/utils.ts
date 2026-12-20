@@ -2,12 +2,16 @@ import { clsx, type ClassValue } from "clsx";
 import { extendTailwindMerge } from "tailwind-merge";
 
 /**
- * Theme radius utilities from `@theme` / globals must be registered so
- * `cn("rounded-window", "rounded-none")` collapses to a single winner.
- * Tailwind's built-in `rounded-*` group handles the fixed scale steps;
- * we only need to add the window-scale utilities that it doesn't know about.
+ * Theme radius, type, and elevation utilities from `@theme` / globals must be
+ * registered so `cn()` collapses conflicting classes properly.
+ * - `rounded-window*` extends Tailwind's built-in `rounded-*` group.
+ * - `text-2xs` is registered as `font-size` so `tailwind-merge` does not
+ *   misclassify it as a `text-color` (which would drop `text-primary`).
+ * - `type-*` conflicts with `font-size`, `leading`, and `font-weight` in that
+ *   direction (`cn("text-base font-bold", "type-sm")` → `"type-sm"`), while
+ *   `cn("type-sm", "font-medium")` keeps both so weight can be overridden.
  */
-const twMerge = extendTailwindMerge({
+const twMerge = extendTailwindMerge<"type-style" | "elevation">({
   extend: {
     classGroups: {
       rounded: [
@@ -32,6 +36,12 @@ const twMerge = extendTailwindMerge({
       "rounded-se": ["rounded-se-window"],
       "rounded-es": ["rounded-es-window"],
       "rounded-ee": ["rounded-ee-window"],
+      "font-size": ["text-2xs"],
+      "type-style": [{ type: ["3xl", "2xl", "xl", "lg", "base", "sm", "xs", "2xs"] }],
+      elevation: [{ elevation: ["0", "1", "2", "3", "4"] }],
+    },
+    conflictingClassGroups: {
+      "type-style": ["font-size", "leading", "font-weight"],
     },
   },
 });

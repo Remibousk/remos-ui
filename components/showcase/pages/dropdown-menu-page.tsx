@@ -7,16 +7,25 @@ import { DsShowcase } from "@/components/showcase/components/ds-showcase";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuSub,
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useState } from "react";
 
 export function DropdownMenuPage() {
+  const [showStatusBar, setShowStatusBar] = useState(true);
+  const [sortBy, setSortBy] = useState("date");
+
   return (
     <div className="space-y-10">
       <div className="space-y-2">
@@ -37,10 +46,30 @@ export function DropdownMenuPage() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
-              <DropdownMenuItem>New File</DropdownMenuItem>
-              <DropdownMenuItem>Duplicate</DropdownMenuItem>
+              <DropdownMenuLabel>File</DropdownMenuLabel>
+              <DropdownMenuItem>
+                New File
+                <DropdownMenuShortcut>⌘N</DropdownMenuShortcut>
+              </DropdownMenuItem>
+              <DropdownMenuItem>
+                Duplicate
+                <DropdownMenuShortcut>⌘D</DropdownMenuShortcut>
+              </DropdownMenuItem>
               <DropdownMenuSeparator />
-              <DropdownMenuItem>Delete</DropdownMenuItem>
+              <DropdownMenuCheckboxItem
+                checked={showStatusBar}
+                onCheckedChange={(checked) => setShowStatusBar(Boolean(checked))}
+              >
+                Show status bar
+              </DropdownMenuCheckboxItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel>Sort by</DropdownMenuLabel>
+              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+                <DropdownMenuRadioItem value="date">Date</DropdownMenuRadioItem>
+                <DropdownMenuRadioItem value="name">Name</DropdownMenuRadioItem>
+              </DropdownMenuRadioGroup>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem variant="destructive">Delete</DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
         </DsShowcase>
@@ -92,10 +121,10 @@ export function DropdownMenuPage() {
                 <td className="px-4 py-2 text-xs text-primary">Content</td>
                 <td className="px-4 py-2 text-xs">Resting</td>
                 <td className="px-4 py-2 type-xs">window/95 backdrop-blur-xl</td>
-                <td className="px-4 py-2 type-xs">window-border-strong</td>
-                <td className="px-4 py-2 type-xs">12px</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
-                <td className="px-4 py-2 type-xs">window</td>
+                <td className="px-4 py-2 type-xs">border-default</td>
+                <td className="px-4 py-2 type-xs">var(--radius-window)</td>
+                <td className="px-4 py-2 type-xs">text-primary</td>
+                <td className="px-4 py-2 type-xs">elevation-2</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary" rowSpan={2}>Item</td>
@@ -117,7 +146,7 @@ export function DropdownMenuPage() {
               <tr>
                 <td className="px-4 py-2 text-xs text-primary">Separator</td>
                 <td className="px-4 py-2 text-xs">Resting</td>
-                <td className="px-4 py-2 type-xs">window-border/80</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a4</td>
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 type-xs">—</td>

@@ -9,6 +9,8 @@ import {
 } from "@/lib/theme/use-theme";
 import {
   BASE_SCALES,
+  CATEGORY_COLOR_IDS,
+  CATEGORY_COLORS,
   SCALE_STEPS,
   type ChromaticScale,
   type Scale12,
@@ -385,14 +387,17 @@ function SemanticSwatch({
 /* ------------------------------------------------------------------ */
 
 function ElevationCard({ level }: { level: 0 | 1 | 2 | 3 | 4 }) {
+  const isInverse = level === 4;
   return (
     <div
       className={`elevation-${level} flex h-24 flex-col items-start justify-between rounded-window p-4`}
     >
-      <span className="type-xs text-secondary">
+      <span className={isInverse ? "type-xs opacity-80" : "type-xs text-secondary"}>
         .elevation-{level}
       </span>
-      <span className="text-sm font-medium text-primary">Level {level}</span>
+      <span className={isInverse ? "text-sm font-medium" : "text-sm font-medium text-primary"}>
+        Level {level}
+      </span>
     </div>
   );
 }
@@ -481,6 +486,50 @@ export function ColorsPage() {
             prefix="red"
             scale={BASE_SCALES.red[appearance]}
           />
+        </div>
+      </DsSection>
+
+      <DsSection
+        title="Category colors"
+        description="Theme-adaptive 7-hue palette for tags, calendars, events, and data visualization (solid, 20%, and 60% alpha)."
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {CATEGORY_COLOR_IDS.map((hue) => {
+            const step = CATEGORY_COLORS[hue][appearance];
+            return (
+              <div
+                key={hue}
+                className="flex flex-col gap-2 rounded-window border border-subtle bg-surface p-3"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-medium capitalize text-primary">
+                    {hue}
+                  </span>
+                  <code className="type-2xs text-tertiary">{step.solid}</code>
+                </div>
+                <div className="flex h-8 overflow-hidden rounded border border-subtle">
+                  <div
+                    className="flex-1"
+                    style={{ background: `var(--category-${hue})` }}
+                    title={`--category-${hue}`}
+                  />
+                  <div
+                    className="flex-1"
+                    style={{ background: `var(--category-${hue}-60)` }}
+                    title={`--category-${hue}-60`}
+                  />
+                  <div
+                    className="flex-1"
+                    style={{ background: `var(--category-${hue}-20)` }}
+                    title={`--category-${hue}-20`}
+                  />
+                </div>
+                <code className="type-2xs text-secondary">
+                  --category-{hue}
+                </code>
+              </div>
+            );
+          })}
         </div>
       </DsSection>
 

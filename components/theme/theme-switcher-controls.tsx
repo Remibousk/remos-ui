@@ -1,7 +1,6 @@
 "use client";
 
 import { Fragment } from "react";
-import { motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 
 import {
@@ -71,12 +70,6 @@ export type ThemeSwitcherSummary = Record<
   ThemeSwitcherControl["id"],
   Pick<ThemeSwitcherControl, "selectedLabel" | "swatch" | "fontGlyph" | "borderRadius">
 >;
-
-export const THEME_DOT_TRANSITION = {
-  type: "spring" as const,
-  stiffness: 420,
-  damping: 36,
-};
 
 const MODE_OPTIONS: Array<{ value: ThemeMode; label: string }> = [
   { value: "dark", label: "Dark" },
@@ -292,13 +285,13 @@ export function useThemeSwitcherControls(): {
 export function ThemeSwitcherControls({
   controls,
   testIdPrefix,
-  dotLayoutIdPrefix,
   className,
   triggerClassName,
   contentClassName,
 }: {
   controls: ThemeSwitcherControl[];
   testIdPrefix: string;
+  /** @deprecated Kept for call-site compatibility; swatch transitions now use CSS. */
   dotLayoutIdPrefix?: string;
   className?: string;
   triggerClassName?: string;
@@ -311,9 +304,6 @@ export function ThemeSwitcherControls({
           key={control.id}
           control={control}
           testId={`${testIdPrefix}-${control.id}`}
-          dotLayoutId={
-            dotLayoutIdPrefix ? `${dotLayoutIdPrefix}-${control.id}` : undefined
-          }
           triggerClassName={triggerClassName}
           contentClassName={contentClassName}
         />
@@ -325,13 +315,11 @@ export function ThemeSwitcherControls({
 function ThemeSwitcherDropdown({
   control,
   testId,
-  dotLayoutId,
   triggerClassName,
   contentClassName,
 }: {
   control: ThemeSwitcherControl;
   testId: string;
-  dotLayoutId?: string;
   triggerClassName?: string;
   contentClassName?: string;
 }) {
@@ -342,12 +330,11 @@ function ThemeSwitcherDropdown({
           type="button"
           data-testid={testId}
           className={cn(
-            "flex w-full items-center gap-2 rounded border border-subtle/50 bg-surface/70 px-2 py-1.5 text-left text-[12px] text-primary outline-none transition hover:bg-surface-hover/60 focus-visible:border-accent",
+            "flex w-full items-center gap-2 rounded border border-subtle/50 bg-surface/70 px-2 py-1.5 text-left text-[12px] text-primary outline-none transition hover:bg-surface-hover/60 focus-visible:border-focus focus-visible:ring-2 focus-visible:ring-focus/60",
             triggerClassName,
           )}
         >
           <ThemeSwatchDot
-            layoutId={dotLayoutId}
             swatch={control.swatch}
             fontGlyph={control.fontGlyph}
             borderRadius={control.borderRadius}
@@ -425,90 +412,68 @@ export function ThemeSwitcherDropdownItem({
 }
 
 export function ThemeSwatchDot({
-  layoutId,
   swatch,
   fontGlyph,
   borderRadius,
 }: {
+  /** @deprecated Kept for call-site compatibility; swatch transitions now use CSS. */
   layoutId?: string;
   swatch?: ThemeDotSwatch;
   fontGlyph?: boolean;
   borderRadius?: string;
 }) {
+  const transitionClassName =
+    "transition-[background-color,border-radius,transform] duration-200 ease-out motion-reduce:transition-none";
+
   if (borderRadius !== undefined) {
-    const radiusClassName = "block size-3 shrink-0 border";
-    const radiusStyle = {
-      background: "var(--bg-desktop)",
-      borderColor: "var(--accent-solid)",
-      borderRadius,
-    };
-    if (layoutId) {
-      return (
-        <motion.span
-          layoutId={layoutId}
-          transition={THEME_DOT_TRANSITION}
-          aria-hidden
-          className={radiusClassName}
-          style={radiusStyle}
-        />
-      );
-    }
-    return <span aria-hidden className={radiusClassName} style={radiusStyle} />;
+    return (
+      <span
+        aria-hidden
+        className={cn("block size-3 shrink-0 border", transitionClassName)}
+        style={{
+          background: "var(--bg-desktop)",
+          borderColor: "var(--accent-solid)",
+          borderRadius,
+        }}
+      />
+    );
   }
 
   if (fontGlyph) {
-    const glyphClassName =
-      "flex size-3 shrink-0 items-center justify-center text-[9px] leading-none text-primary";
-    if (layoutId) {
-      return (
-        <motion.span
-          layoutId={layoutId}
-          transition={THEME_DOT_TRANSITION}
-          aria-hidden
-          className={glyphClassName}
-        >
-          Aa
-        </motion.span>
-      );
-    }
     return (
-      <span aria-hidden className={glyphClassName}>
+      <span
+        aria-hidden
+        className={cn(
+          "flex size-3 shrink-0 items-center justify-center text-[9px] leading-none text-primary",
+          transitionClassName,
+        )}
+      >
         Aa
       </span>
     );
   }
 
-  const className =
-    "relative block size-3 shrink-0 overflow-hidden rounded-full border border-black/10 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.45)]";
   const isSplit = typeof swatch === "object" && swatch !== null;
   const background = isSplit ? swatch.dark : swatch;
-  const content = isSplit ? (
+  return (
     <span
       aria-hidden
-      className="absolute inset-0 block"
-      style={{
-        background: swatch.light,
-        clipPath: "polygon(0 0, 100% 0, 0 100%)",
-      }}
-    />
-  ) : null;
-
-  if (layoutId) {
-    return (
-      <motion.span
-        layoutId={layoutId}
-        transition={THEME_DOT_TRANSITION}
-        aria-hidden
-        className={className}
-        style={{ background }}
-      >
-        {content}
-      </motion.span>
-    );
-  }
-  return (
-    <span aria-hidden className={className} style={{ background }}>
-      {content}
+      className={cn(
+        "relative block size-3 shrink-0 overflow-hidden rounded-full border border-subtle shadow-[inset_0_0_0_1px_var(--gray-a4)]",
+        transitionClassName,
+      )}
+      style={{ background }}
+    >
+      {isSplit ? (
+        <span
+          aria-hidden
+          className="absolute inset-0 block"
+          style={{
+            background: swatch.light,
+            clipPath: "polygon(0 0, 100% 0, 0 100%)",
+          }}
+        />
+      ) : null}
     </span>
   );
 }

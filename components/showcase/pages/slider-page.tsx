@@ -123,6 +123,20 @@ export function SliderPage() {
           </div>
         </DsShowcase>
 
+        <DsShowcase title="Vertical" description="Supports vertical orientation with matching track and range sizing.">
+          <div className="flex h-36 items-center gap-6">
+            <Slider
+              aria-label="Vertical level"
+              orientation="vertical"
+              min={0}
+              max={100}
+              value={volume}
+              onValueChange={setVolume}
+            />
+            <span className="type-xs tabular-nums text-primary">{volume[0]}</span>
+          </div>
+        </DsShowcase>
+
         <DsShowcase title="Disabled" description="Non-interactive; opacity drops to 50%.">
           <div className="w-[260px]">
             <Slider
@@ -196,7 +210,7 @@ export function SliderPage() {
                 </td>
                 <td className="px-4 py-2 text-xs">Default</td>
                 <td className="px-4 py-2 type-xs">
-                  bg-white + border-default + shadow
+                  bg-control-thumb + border-default + shadow-control-thumb
                 </td>
               </tr>
               <tr className="border-b border-subtle/50">

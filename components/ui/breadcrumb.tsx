@@ -1,6 +1,6 @@
-import * as React from "react";
 import { Slot } from "@radix-ui/react-slot";
 import { ChevronRight, MoreHorizontal } from "lucide-react";
+import * as React from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -14,7 +14,7 @@ function BreadcrumbList({ className, ...props }: React.ComponentProps<"ol">) {
       data-slot="breadcrumb-list"
       className={cn(
         "flex flex-wrap items-center gap-1.5 break-words text-sm text-secondary sm:gap-2.5",
-        className
+        className,
       )}
       {...props}
     />
@@ -44,8 +44,8 @@ function BreadcrumbLink({
     <Comp
       data-slot="breadcrumb-link"
       className={cn(
-        "rounded px-1 py-0.5 text-secondary transition-colors hover:bg-gray-a3 hover:text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent/80",
-        className
+        "rounded px-1 py-0.5 text-secondary transition-colors hover:bg-gray-a3 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+        className,
       )}
       {...props}
     />
@@ -59,10 +59,7 @@ function BreadcrumbPage({ className, ...props }: React.ComponentProps<"span">) {
       role="link"
       aria-disabled="true"
       aria-current="page"
-      className={cn(
-        "rounded px-1 py-0.5 font-normal text-primary",
-        className
-      )}
+      className={cn("rounded px-1 py-0.5 font-normal text-primary", className)}
       {...props}
     />
   );
@@ -93,12 +90,10 @@ function BreadcrumbEllipsis({
   return (
     <span
       data-slot="breadcrumb-ellipsis"
-      role="presentation"
-      aria-hidden="true"
       className={cn("flex size-9 items-center justify-center", className)}
       {...props}
     >
-      <MoreHorizontal className="size-4" />
+      <MoreHorizontal className="size-4" aria-hidden="true" />
       <span className="sr-only">More</span>
     </span>
   );

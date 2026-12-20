@@ -105,7 +105,7 @@ export function SwitchPage() {
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary">Thumb</td>
                 <td className="px-4 py-2 text-xs">All</td>
-                <td className="px-4 py-2 type-xs">bg-white + inset ring-black/5</td>
+                <td className="px-4 py-2 type-xs">bg-control-thumb + shadow-control-thumb + ring-subtle</td>
               </tr>
               <tr>
                 <td className="px-4 py-2 text-xs text-primary">Focus</td>
