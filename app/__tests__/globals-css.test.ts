@@ -13,8 +13,12 @@ import {
   resolveThemeCssVars,
 } from "@/lib/theme/theme-customization";
 
-const css = fs.readFileSync(
+const globalsCss = fs.readFileSync(
   path.resolve(process.cwd(), "app/globals.css"),
+  "utf8",
+);
+const css = fs.readFileSync(
+  path.resolve(process.cwd(), "styles/remos-ui.css"),
   "utf8",
 );
 
@@ -25,7 +29,16 @@ const themeBlock = themeBlockMatch?.[1] ?? "";
 const layerBaseMatch = css.match(/@layer base\s*\{([\s\S]*?)\n\}/);
 const layerBaseBlock = layerBaseMatch?.[1] ?? "";
 
-describe("app/globals.css hardening", () => {
+describe("styles/remos-ui.css & app/globals.css hardening", () => {
+  it("imports shared styles/remos-ui.css from app/globals.css without duplicating tokens", () => {
+    expect(globalsCss).toContain('@import "tailwindcss";');
+    expect(globalsCss).toContain('@import "../styles/remos-ui.css";');
+    expect(globalsCss).not.toContain(":root {");
+    expect(globalsCss).not.toContain("@theme inline");
+
+    expect(css).not.toContain('@import "tailwindcss"');
+    expect(css).not.toContain(".os-scrollbar");
+  });
   it("declares @custom-variant dark supporting both .dark and data-theme-appearance", () => {
     expect(css).toMatch(
       /@custom-variant dark\s+\(&:where\(\.dark,\s*\.dark \*,\s*\[data-theme-appearance="dark"\],\s*\[data-theme-appearance="dark"\] \*\)\);/,

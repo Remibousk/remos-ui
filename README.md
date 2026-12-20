@@ -1,53 +1,163 @@
-# RemOS UI
+# @remos/ui (RemOS UI)
 
 A portable design system extracted from [RemOS](https://remibousk.com): a two-tier
-design-token layer, a runtime theme engine, and a set of Tailwind CSS v4 + Radix
-component primitives. It ships as a **starter template** — clone it, and a new
-project boots with the whole system already wired in, plus a live docs site.
+OKLCH design-token layer, a runtime theme engine, and accessible Tailwind CSS v4 +
+Radix UI primitives. It ships as a publishable **`@remos/ui` library package**
+alongside a live Next.js 16 showcase/playground.
 
 Built with Next.js 16 (App Router), React 19, TypeScript, and Tailwind CSS v4.
 
-## Use it as a template
+## Install & Consume (Next.js 16 + Tailwind CSS v4)
 
-This repo is meant to be a GitHub template. To start a new project from it:
+### 1. Install the package
 
-```bash
-# with the GitHub CLI, once this repo is pushed and marked as a template
-gh repo create my-app --template <your-org>/remos-ui --private --clone
-cd my-app
-npm install
-npm run dev
-```
-
-Or just clone and reset history:
+Install from your registry or link a local checkout during development:
 
 ```bash
-git clone <this-repo> my-app && cd my-app && rm -rf .git && git init
-npm install && npm run dev
+# Local sibling repo development
+npm install file:../remos-ui
+
+# Or from npm / private registry once published
+npm install @remos/ui
 ```
 
-`npm run dev` serves the design-system docs at http://localhost:3000. Start building
-your app by editing `app/page.tsx` — the tokens, theme engine, and primitives are
-already available.
+`@remos/ui` declares `react` (`^19.0.0`), `react-dom` (`^19.0.0`), `lucide-react`,
+and `tailwindcss` (`^4.0.0`) as **peer dependencies** so your app never bundles
+duplicate copies.
 
-## What's inside
+> **Local dev note:** When linking via `file:../remos-ui`, run `npm run build:lib`
+> inside `remos-ui` (or let `prepack` run during packing) whenever you update
+> library exports so `dist/` stays fresh.
+
+### 2. Import the stylesheet and register `@source`
+
+In your app's `app/globals.css`, import Tailwind first, then `@remos/ui/styles.css`,
+and point Tailwind v4's `@source` directive at the built library so every utility
+class used by `@remos/ui` primitives is scanned:
+
+```css
+@import "tailwindcss";
+@import "@remos/ui/styles.css";
+@source "../node_modules/@remos/ui/dist";
+```
+
+`@remos/ui/styles.css` ships the two-tier CSS custom properties, `@custom-variant dark`,
+`@theme inline` mappings, `elevation-*` / `type-*` utilities, and `@layer base`
+defaults — without duplicating `@import "tailwindcss"` or showcase-only rules.
+
+### 3. Wire `getThemeInitScript` and `ThemeProvider` in `app/layout.tsx`
+
+Import server-safe helpers from **`@remos/ui/theme/script`** (no `"use client"`)
+and wrap your app with **`ThemeProvider`** from **`@remos/ui/theme`** (client
+module):
+
+```tsx
+import type { ReactNode } from "react";
+import "./globals.css";
+
+import { ThemeProvider } from "@remos/ui/theme";
+import {
+  DEFAULT_THEME_SETTINGS,
+  getThemeInitScript,
+  resolveThemeAppearance,
+  resolveThemeCssVars,
+} from "@remos/ui/theme/script";
+
+export default function RootLayout({ children }: { children: ReactNode }) {
+  const appearance = resolveThemeAppearance(DEFAULT_THEME_SETTINGS);
+  const themeStyles = {
+    ...resolveThemeCssVars(DEFAULT_THEME_SETTINGS, appearance),
+    colorScheme: appearance,
+  };
+
+  return (
+    <html
+      lang="en"
+      className={appearance === "dark" ? "dark" : undefined}
+      style={themeStyles}
+      data-theme-mode={DEFAULT_THEME_SETTINGS.mode}
+      data-theme-appearance={appearance}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{ __html: getThemeInitScript() }}
+        />
+      </head>
+      <body>
+        <ThemeProvider>{children}</ThemeProvider>
+      </body>
+    </html>
+  );
+}
+```
+
+### 4. Use primitives and theme hooks
+
+```tsx
+"use client";
+
+import { Button, ThemeSwitcherControls, useThemeSwitcherControls } from "@remos/ui";
+import { useTheme } from "@remos/ui/theme";
+
+export function ThemeToolbar() {
+  const { theme, resolvedAppearance, setTheme } = useTheme();
+  const { controls } = useThemeSwitcherControls();
+
+  return (
+    <div className="flex items-center gap-3">
+      <Button
+        variant="secondary"
+        onClick={() =>
+          setTheme({
+            ...theme,
+            mode: resolvedAppearance === "dark" ? "light" : "dark",
+          })
+        }
+      >
+        Toggle {resolvedAppearance === "dark" ? "Light" : "Dark"}
+      </Button>
+      <ThemeSwitcherControls controls={controls} testIdPrefix="theme" />
+    </div>
+  );
+}
+```
+
+## Package entrypoints
+
+| Entrypoint | RSC Boundary | Contents |
+|---|---|---|
+| `@remos/ui` | `"use client"` | All 9 UI primitives + prop/variant types, `ThemeSwitcherControls`, `useThemeSwitcherControls`, `cn` |
+| `@remos/ui/theme` | `"use client"` | `ThemeProvider`, `useTheme`, `useSettings`, `useResolvedThemeAppearance`, `setTheme`, plus all presets, palettes, scale generators, and validation helpers |
+| `@remos/ui/theme/script` | Server-safe (no `"use client"`) | `getThemeInitScript`, `buildThemeVarsCachePayload`, `THEME_STORAGE_KEY`, `THEME_VARS_CACHE_KEY`, `DEFAULT_THEME_SETTINGS`, `THEME_PRESETS`, `resolveThemeCssVars`, `resolveThemeAppearance`, category & OKLCH helpers, validation helpers |
+| `@remos/ui/styles.css` | CSS | Two-tier tokens, `@custom-variant dark`, `@theme inline`, elevation/type utilities, and `@layer base` |
+
+## Repository layout
 
 ```
+styles/
+  remos-ui.css             Single source of truth for design-system CSS (shipped as dist/styles.css)
 app/
-  globals.css              Two-tier token system (@theme + CSS variables)
+  globals.css              Showcase stylesheet importing tailwindcss + ../styles/remos-ui.css
   layout.tsx               Loads fonts, seeds default theme, wraps ThemeProvider
-  page.tsx                 Renders the docs showcase (replace with your app)
+  page.tsx                 Renders the docs showcase
 lib/
-  utils.ts                 cn() — clsx + tailwind-merge (window-radius aware)
+  entry-ui.ts              Top-level @remos/ui barrel (primitives + ThemeSwitcherControls + cn)
+  utils.ts                 cn() — clsx + tailwind-merge (window-radius, type-*, elevation-* aware)
   theme/
-    base-scales.ts         OKLCH 12-step scale generator (pure)
+    index.ts               Client @remos/ui/theme barrel
+    script.ts              Server-safe @remos/ui/theme/script barrel
+    base-scales.ts         OKLCH 12-step scale generator + 7-hue category colors (pure)
     theme-customization.ts Accent/neutral/font/radius presets + applyThemeCssVars
     theme-presets.ts       Named look presets (mode + accent + palette + font + radius)
-    css-color.ts           CSS color → hex parsing
+    theme-validation.ts    Pure theme validation & localStorage sanitization helpers
+    css-color.ts           CSS color -> hex parsing
     theme-script.ts        Blocking pre-paint FOUC-free script helper
-    use-theme.tsx          localStorage-backed ThemeProvider / useSettings / setTheme
+    use-theme.tsx          localStorage-backed ThemeProvider / useTheme / useSettings / setTheme
 components/
-  ui/                      9 primitives (button, dropdown-menu, slider, switch, …)
+  ui/
+    index.ts               Barrel exporting all UI primitives and prop/variant types
+    *.tsx                  9 hardened primitives (Button, IconButton, ButtonGroup, DropdownMenu, Switch, Slider, Breadcrumb, SelectorTile, Spinner)
   theme/                   ThemeSwitcherControls (preset/mode/accent/background/font/radius)
   showcase/                The docs site (sidebar + per-component pages)
 ```
@@ -55,12 +165,16 @@ components/
 ## The token system
 
 Colors, radius, and type are defined as a **two-tier** system in
-[`app/globals.css`](app/globals.css):
+[`styles/remos-ui.css`](styles/remos-ui.css) (imported by
+[`app/globals.css`](app/globals.css) and shipped as `@remos/ui/styles.css`):
 
 - **Tier 1 — base scales.** `gray`, `accent`, `blue`, `green`, `amber`, `red`,
   each with 12 solid steps (`--gray-1` … `--gray-12`) and 12 alpha steps
-  (`--gray-a1` … `--gray-a12`). The `gray` and `accent` scales are regenerated at
-  runtime from the active theme; the rest are fixed.
+  (`--gray-a1` … `--gray-a12`), plus the 7-hue theme-adaptive category palette
+  (`--category-purple`, `--category-blue`, `--category-green`, `--category-yellow`,
+  `--category-orange`, `--category-red`, `--category-sky` with `-20` and `-60`
+  alpha steps). The `gray` and `accent` scales are regenerated at runtime from
+  the active theme.
 - **Tier 2 — semantic tokens.** Roles that reference Tier-1 steps and stay stable
   across light/dark: `--bg-surface`, `--text-primary`, `--border-subtle`,
   `--accent-solid`, `--danger-text`, and so on. Light/dark lives entirely in
@@ -86,33 +200,6 @@ Theme is five independent dimensions: **mode** (dark/light/system), **accent**
 in one click. Changing any of them regenerates the relevant CSS variables at
 runtime and re-skins the whole UI in place — no reload.
 
-The state lives in [`lib/theme/use-theme.tsx`](lib/theme/use-theme.tsx), a small
-localStorage-backed store:
-
-```tsx
-"use client";
-import { useSettings, setTheme } from "@/lib/theme/use-theme";
-
-function AccentToggle() {
-  const { theme } = useSettings();
-  return (
-    <button
-      onClick={() =>
-        setTheme({ ...theme, accent: { mode: "preset", presetId: "violet" } })
-      }
-    >
-      Current: {theme.mode}
-    </button>
-  );
-}
-```
-
-`ThemeProvider` (mounted in `app/layout.tsx`) applies the persisted theme on load
-and keeps `<html>`'s CSS variables in sync. The layout server-renders the default
-theme inline so first paint matches — no theme flash for the default. A drop-in
-`ThemeSwitcherControls` component gives you the full preset/mode/accent/background/
-font/radius picker.
-
 ### Adding an accent, palette, or look preset
 
 Edit the arrays in
@@ -134,32 +221,22 @@ still applies.
 ## The primitives
 
 Nine token-driven, accessible primitives under
-[`components/ui/`](components/ui): `Button`, `ButtonGroup`, `Breadcrumb`,
-`DropdownMenu`, `IconButton`, `SelectorTile`, `Slider`, `Spinner`, `Switch`.
-They depend only on `cn`, `class-variance-authority`, Radix, and `lucide-react`,
-so you can copy any of them into another project as long as the token layer and
-`cn` come along. The setup follows shadcn/ui conventions
-([`components.json`](components.json)), so `npx shadcn add …` works too.
+[`components/ui/`](components/ui) (exported from [`components/ui/index.ts`](components/ui/index.ts)):
+`Button`, `ButtonGroup`, `Breadcrumb`, `DropdownMenu`, `IconButton`,
+`SelectorTile`, `Slider`, `Spinner`, `Switch`.
 
 ## Scripts
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Start the docs site / dev server |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
+| `npm run dev` | Start the showcase docs site at `http://localhost:3000` |
+| `npm run build` | Production build of the Next.js showcase site |
+| `npm run build:lib` | Build publishable `@remos/ui` bundles, `.d.ts` files, and `dist/styles.css` with `tsup` |
+| `npm run prepack` | Runs `build:lib` automatically before `npm pack` / `npm publish` |
+| `npm run start` | Serve the production showcase build |
 | `npm run lint` | ESLint |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Run Vitest unit & accessibility tests |
-
-## Provenance & known follow-ups
-
-Extracted from RemOS. The token layer keeps a set of compatibility aliases (the
-`--button-primary-*`, shadcn `--card`/`--popover`/… names, and a `--neutral-*`
-scale) so the primitives render identically to their origin; they can be collapsed
-into the two-tier semantic names over time. A blocking inline pre-paint script
-helper (`getThemeInitScript()` in `lib/theme/theme-script.ts`) restores the
-persisted theme before first paint in `app/layout.tsx`.
+| `npm test` | Run Vitest unit, accessibility, and package smoke tests |
 
 ## License
 
