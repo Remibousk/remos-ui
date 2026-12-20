@@ -59,7 +59,7 @@ export function SpinnerPage() {
       </DsSection>
 
       <DsSection title="Props">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">

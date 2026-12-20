@@ -574,11 +574,19 @@ function AppSidebarToggle({
 export interface AppMainProps extends React.ComponentProps<"main"> {
   /** Renders the main canvas as an inset rounded surface with border-subtle (default true). */
   inset?: boolean;
+  /** Render as the child element via Radix Slot (useful for nested preview canvases). */
+  asChild?: boolean;
 }
 
-function AppMain({ className, inset = true, ...props }: AppMainProps) {
+function AppMain({
+  className,
+  inset = true,
+  asChild = false,
+  ...props
+}: AppMainProps) {
+  const Comp = asChild ? Slot : "main";
   return (
-    <main
+    <Comp
       data-slot="app-main"
       data-inset={inset ? "" : undefined}
       className={cn(

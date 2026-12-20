@@ -88,7 +88,7 @@ export function ButtonPage() {
       </DsSection>
 
       <DsSection title="Tokens">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -135,11 +135,23 @@ export function ButtonPage() {
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">var(--danger-foreground)</td>
               </tr>
-              <tr>
+              <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary">link</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">border-0</td>
                 <td className="px-4 py-2 type-xs">var(--text-accent)</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 text-xs text-primary">launcher</td>
+                <td className="px-4 py-2 type-xs">transparent (hover: var(--btn-ghost-hover))</td>
+                <td className="px-4 py-2 type-xs">border-0</td>
+                <td className="px-4 py-2 type-xs">var(--text-primary)</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 text-xs text-primary">unset</td>
+                <td className="px-4 py-2 type-xs">unopinionated</td>
+                <td className="px-4 py-2 type-xs">unopinionated</td>
+                <td className="px-4 py-2 type-xs">inherits</td>
               </tr>
             </tbody>
           </table>
@@ -147,7 +159,7 @@ export function ButtonPage() {
       </DsSection>
 
       <DsSection title="Props">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">

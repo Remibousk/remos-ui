@@ -126,7 +126,7 @@ export function InputPage() {
       </DsSection>
 
       <DsSection title="Props">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -144,7 +144,7 @@ export function InputPage() {
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 type-xs text-primary">invalid</td>
                 <td className="px-4 py-2 type-xs">boolean</td>
-                <td className="px-4 py-2 type-xs">false</td>
+                <td className="px-4 py-2 type-xs">undefined (inherits Field; false standalone)</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 type-xs text-primary">leading / trailing (Input)</td>
@@ -152,14 +152,39 @@ export function InputPage() {
                 <td className="px-4 py-2 type-xs">undefined</td>
               </tr>
               <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">wrapperClassName (Input)</td>
+                <td className="px-4 py-2 type-xs">string</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 type-xs text-primary">autoResize (Textarea)</td>
                 <td className="px-4 py-2 type-xs">boolean</td>
                 <td className="px-4 py-2 type-xs">false</td>
               </tr>
-              <tr>
-                <td className="px-4 py-2 type-xs text-primary">onClear / clearLabel (SearchInput)</td>
-                <td className="px-4 py-2 type-xs">() =&gt; void / string</td>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">onValueChange (SearchInput)</td>
+                <td className="px-4 py-2 type-xs">(value: string) =&gt; void</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">onClear (SearchInput)</td>
+                <td className="px-4 py-2 type-xs">() =&gt; void</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">clearLabel (SearchInput)</td>
+                <td className="px-4 py-2 type-xs">string</td>
                 <td className="px-4 py-2 type-xs">&quot;Clear search&quot;</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">showClearButton (SearchInput)</td>
+                <td className="px-4 py-2 type-xs">boolean</td>
+                <td className="px-4 py-2 type-xs">true</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 type-xs text-primary">type (SearchInput)</td>
+                <td className="px-4 py-2 type-xs">&quot;search&quot; | &quot;text&quot;</td>
+                <td className="px-4 py-2 type-xs">&quot;search&quot;</td>
               </tr>
             </tbody>
           </table>

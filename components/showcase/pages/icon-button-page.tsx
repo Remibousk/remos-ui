@@ -1,10 +1,15 @@
-import { Bell, MoreVertical, Plus, Search, Settings, Trash2 } from "lucide-react";
+"use client";
+
+import { Bell, MoreVertical, Pin, Plus, Search, Settings, Trash2 } from "lucide-react";
+import { useState } from "react";
 
 import { DsSection } from "@/components/showcase/components/ds-section";
 import { DsShowcase } from "@/components/showcase/components/ds-showcase";
 import { IconButton } from "@/components/ui/icon-button";
 
 export function IconButtonPage() {
+  const [pinned, setPinned] = useState(true);
+
   return (
     <div className="space-y-10">
       <div className="space-y-2">
@@ -20,6 +25,10 @@ export function IconButtonPage() {
           variant; an{" "}
           <code className="rounded bg-gray-a2 px-1 py-0.5 type-xs">
             aria-label
+          </code>{" "}
+          or{" "}
+          <code className="rounded bg-gray-a2 px-1 py-0.5 type-xs">
+            aria-labelledby
           </code>{" "}
           is required.
         </p>
@@ -70,6 +79,30 @@ export function IconButtonPage() {
             <Plus aria-hidden="true" />
           </IconButton>
         </DsShowcase>
+
+        <DsShowcase
+          title="Toggle / Active"
+          description="Pass pressed or active to show toggled-on state and automatically set aria-pressed."
+        >
+          <IconButton
+            pressed={pinned}
+            onClick={() => setPinned((prev) => !prev)}
+            aria-label={pinned ? "Unpin item" : "Pin item"}
+          >
+            <Pin aria-hidden="true" />
+          </IconButton>
+          <IconButton
+            variant="ghost"
+            active={pinned}
+            onClick={() => setPinned((prev) => !prev)}
+            aria-label={pinned ? "Unpin item (ghost)" : "Pin item (ghost)"}
+          >
+            <Pin aria-hidden="true" />
+          </IconButton>
+          <span className="text-xs text-secondary">
+            {pinned ? "Pinned" : "Unpinned"}
+          </span>
+        </DsShowcase>
       </DsSection>
 
       <DsSection
@@ -112,7 +145,7 @@ export function IconButtonPage() {
         description="IconButton forwards refs (for positioning menus under it) and accepts all native button attributes."
       >
         <div className="rounded-window border border-subtle bg-gray-a3 p-4 type-xs text-secondary">
-          <pre className="whitespace-pre-wrap">{`import { IconButton } from "@/components/ui/icon-button";
+          <pre className="whitespace-pre-wrap">{`import { IconButton } from "@remos/ui";
 import { MoreVertical } from "lucide-react";
 
 <IconButton
@@ -158,7 +191,7 @@ import { MoreVertical } from "lucide-react";
       </DsSection>
 
       <DsSection title="Tokens">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -179,50 +212,66 @@ import { MoreVertical } from "lucide-react";
               <tr className="border-b border-subtle/50">
                 <td
                   className="px-4 py-2 text-xs text-primary"
-                  rowSpan={3}
+                  rowSpan={4}
                 >
                   Default
                 </td>
                 <td className="px-4 py-2 text-xs">Resting</td>
-                <td className="px-4 py-2 type-xs">gray-a2</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a2</td>
                 <td className="px-4 py-2 type-xs">border-subtle</td>
-                <td className="px-4 py-2 type-xs">10px</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
                 <td className="px-4 py-2 type-xs">text-primary</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Hover</td>
-                <td className="px-4 py-2 type-xs">gray-a3</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a3</td>
                 <td className="px-4 py-2 type-xs">border-subtle</td>
-                <td className="px-4 py-2 type-xs">10px</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
                 <td className="px-4 py-2 type-xs">text-primary</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr className="border-b border-subtle/50">
-                <td className="px-4 py-2 text-xs">Focus</td>
-                <td className="px-4 py-2 type-xs">gray-a2</td>
-                <td className="px-4 py-2 type-xs">border-subtle</td>
-                <td className="px-4 py-2 type-xs">10px</td>
-                <td className="px-4 py-2 type-xs">text-primary</td>
-                <td className="px-4 py-2 type-xs">ring-focus</td>
+                <td className="px-4 py-2 text-xs">Active / Pressed</td>
+                <td className="px-4 py-2 type-xs">bg-accent-a3</td>
+                <td className="px-4 py-2 type-xs">border-accent-border</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-accent</td>
+                <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr className="border-b border-subtle/50">
-                <td className="px-4 py-2 text-xs text-primary" rowSpan={2}>
+                <td className="px-4 py-2 text-xs">Focus-visible</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a2</td>
+                <td className="px-4 py-2 type-xs">border-subtle</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-primary</td>
+                <td className="px-4 py-2 type-xs">ring-2 ring-focus</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 text-xs text-primary" rowSpan={3}>
                   Ghost
                 </td>
                 <td className="px-4 py-2 text-xs">Resting</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
-                <td className="px-4 py-2 type-xs">10px</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
                 <td className="px-4 py-2 type-xs">text-primary</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Hover</td>
-                <td className="px-4 py-2 type-xs">gray-a3</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a3</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
-                <td className="px-4 py-2 type-xs">10px</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
                 <td className="px-4 py-2 type-xs">text-primary</td>
+                <td className="px-4 py-2 type-xs">none</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 text-xs">Active / Pressed</td>
+                <td className="px-4 py-2 type-xs">bg-accent-a3</td>
+                <td className="px-4 py-2 type-xs">border-accent-border</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-accent</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr className="border-b border-subtle/50">
@@ -230,18 +279,18 @@ import { MoreVertical } from "lucide-react";
                   Solid
                 </td>
                 <td className="px-4 py-2 text-xs">Resting</td>
-                <td className="px-4 py-2 type-xs">accent</td>
+                <td className="px-4 py-2 type-xs">bg-accent-solid</td>
                 <td className="px-4 py-2 type-xs">border-0</td>
-                <td className="px-4 py-2 type-xs">10px</td>
-                <td className="px-4 py-2 type-xs">accent-foreground</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-accent-foreground</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr>
-                <td className="px-4 py-2 text-xs">Hover</td>
-                <td className="px-4 py-2 type-xs">accent/90</td>
+                <td className="px-4 py-2 text-xs">Hover / Active</td>
+                <td className="px-4 py-2 type-xs">bg-accent-solid-hover</td>
                 <td className="px-4 py-2 type-xs">border-0</td>
-                <td className="px-4 py-2 type-xs">10px</td>
-                <td className="px-4 py-2 type-xs">accent-foreground</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-accent-foreground</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
             </tbody>
@@ -250,7 +299,7 @@ import { MoreVertical } from "lucide-react";
       </DsSection>
 
       <DsSection title="Props">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">

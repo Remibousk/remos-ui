@@ -32,7 +32,7 @@ export function DropdownMenuPage() {
         <h1 className="text-3xl font-bold tracking-tight text-primary">Dropdown Menu</h1>
         <p className="max-w-xl text-sm leading-relaxed text-secondary">
           Built on <code className="rounded bg-gray-a3 px-1.5 py-0.5 type-xs text-accent">@radix-ui/react-dropdown-menu</code> with
-          OS-native styling — frosted glass backdrop, window-border chrome, and selection highlights.
+          frosted surface chrome, checkbox &amp; radio items, labels, keyboard shortcuts, destructive actions, and submenus.
         </p>
       </div>
 
@@ -103,7 +103,7 @@ export function DropdownMenuPage() {
       </DsSection>
 
       <DsSection title="Tokens">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -118,29 +118,46 @@ export function DropdownMenuPage() {
             </thead>
             <tbody className="text-secondary">
               <tr className="border-b border-subtle/50">
-                <td className="px-4 py-2 text-xs text-primary">Content</td>
+                <td className="px-4 py-2 text-xs text-primary">Content / SubContent</td>
                 <td className="px-4 py-2 text-xs">Resting</td>
-                <td className="px-4 py-2 type-xs">window/95 backdrop-blur-xl</td>
+                <td className="px-4 py-2 type-xs">bg-surface/95 backdrop-blur-xl</td>
                 <td className="px-4 py-2 type-xs">border-default</td>
                 <td className="px-4 py-2 type-xs">var(--radius-window)</td>
                 <td className="px-4 py-2 type-xs">text-primary</td>
-                <td className="px-4 py-2 type-xs">elevation-2</td>
+                <td className="px-4 py-2 type-xs">shadow-elevation-2</td>
               </tr>
               <tr className="border-b border-subtle/50">
-                <td className="px-4 py-2 text-xs text-primary" rowSpan={2}>Item</td>
+                <td className="px-4 py-2 text-xs text-primary" rowSpan={3}>Item</td>
                 <td className="px-4 py-2 text-xs">Resting</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
-                <td className="px-4 py-2 type-xs">10px</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-primary</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Focus</td>
-                <td className="px-4 py-2 type-xs">selection</td>
+                <td className="px-4 py-2 type-xs">bg-accent-a3</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
-                <td className="px-4 py-2 type-xs">10px</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-primary</td>
+                <td className="px-4 py-2 type-xs">none</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 text-xs">Destructive</td>
+                <td className="px-4 py-2 type-xs">focus: bg-danger-bg</td>
+                <td className="px-4 py-2 type-xs">transparent</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-danger-text</td>
+                <td className="px-4 py-2 type-xs">none</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 text-xs text-primary">Label / Shortcut</td>
+                <td className="px-4 py-2 text-xs">Resting</td>
+                <td className="px-4 py-2 type-xs">transparent</td>
+                <td className="px-4 py-2 type-xs">—</td>
+                <td className="px-4 py-2 type-xs">—</td>
+                <td className="px-4 py-2 type-xs">text-secondary / text-tertiary</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr>
@@ -151,6 +168,64 @@ export function DropdownMenuPage() {
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 type-xs">none</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </DsSection>
+
+      <DsSection title="Props">
+        <div className="overflow-x-auto rounded-window border border-subtle">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b border-subtle bg-gray-a2">
+                <th className="px-4 py-2.5 font-medium text-primary">Component</th>
+                <th className="px-4 py-2.5 font-medium text-primary">Prop</th>
+                <th className="px-4 py-2.5 font-medium text-primary">Type</th>
+                <th className="px-4 py-2.5 font-medium text-primary">Default</th>
+              </tr>
+            </thead>
+            <tbody className="text-secondary">
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">DropdownMenuContent</td>
+                <td className="px-4 py-2 type-xs text-primary">sideOffset</td>
+                <td className="px-4 py-2 type-xs">number</td>
+                <td className="px-4 py-2 type-xs">4</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary" rowSpan={2}>DropdownMenuItem</td>
+                <td className="px-4 py-2 type-xs text-primary">variant</td>
+                <td className="px-4 py-2 type-xs">&quot;default&quot; | &quot;destructive&quot;</td>
+                <td className="px-4 py-2 type-xs">&quot;default&quot;</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">inset</td>
+                <td className="px-4 py-2 type-xs">boolean</td>
+                <td className="px-4 py-2 type-xs">false</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">DropdownMenuCheckboxItem</td>
+                <td className="px-4 py-2 type-xs text-primary">checked / onCheckedChange</td>
+                <td className="px-4 py-2 type-xs">CheckedState / (checked) =&gt; void</td>
+                <td className="px-4 py-2 type-xs">—</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">DropdownMenuRadioItem</td>
+                <td className="px-4 py-2 type-xs text-primary">value</td>
+                <td className="px-4 py-2 type-xs">string</td>
+                <td className="px-4 py-2 type-xs">—</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">DropdownMenuLabel / SubTrigger</td>
+                <td className="px-4 py-2 type-xs text-primary">inset</td>
+                <td className="px-4 py-2 type-xs">boolean</td>
+                <td className="px-4 py-2 type-xs">false</td>
+              </tr>
+              <tr>
+                <td className="px-4 py-2 type-xs text-primary">DropdownMenuShortcut</td>
+                <td className="px-4 py-2 type-xs text-primary">...props</td>
+                <td className="px-4 py-2 type-xs">ComponentProps&lt;&quot;span&quot;&gt;</td>
+                <td className="px-4 py-2 type-xs">—</td>
               </tr>
             </tbody>
           </table>

@@ -65,6 +65,7 @@ function CopyableToken({ token }: { token: string }) {
 
   return (
     <button
+      type="button"
       onClick={copy}
       className="rounded-sm border border-subtle bg-gray-a2 px-2 py-1 type-xs text-secondary transition-colors hover:border-default hover:text-primary"
     >
@@ -192,7 +193,7 @@ export function RadiusPage() {
         title="Presets"
         description="Mapping from the user-selectable preset to the active Tier-2 values. The current selection is highlighted."
       >
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full border-collapse text-sm">
             <thead className="bg-gray-a2 text-left type-xs text-secondary">
               <tr>
@@ -298,7 +299,7 @@ export function RadiusPage() {
         title="Usage guide"
         description="When to reach for which utility."
       >
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full border-collapse text-sm">
             <thead className="bg-gray-a2 text-left type-xs text-secondary">
               <tr>

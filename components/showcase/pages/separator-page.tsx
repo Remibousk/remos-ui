@@ -18,7 +18,7 @@ export function SeparatorPage() {
       </div>
 
       <DsSection title="Orientations">
-        <DsShowcase title="Horizontal">
+        <DsShowcase title="Horizontal & Vertical">
           <div className="w-full max-w-md space-y-3">
             <div>
               <div className="text-sm font-medium text-primary">RemOS Design System</div>

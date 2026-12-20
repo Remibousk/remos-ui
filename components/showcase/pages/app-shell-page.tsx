@@ -58,7 +58,7 @@ export function AppShellPage() {
         description="Toggle the sidebar rail to preview compact icon mode with hover tooltips, or test the responsive mobile drawer toggle."
       >
         <DsShowcase title="Interactive AppShell">
-          <div className="space-y-3">
+          <div className="w-full space-y-3">
             <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="secondary"
@@ -77,7 +77,7 @@ export function AppShellPage() {
                 collapsed={collapsed}
                 onCollapsedChange={setCollapsed}
               >
-                <AppSidebar>
+                <AppSidebar aria-label="Preview workspace sidebar">
                   <AppSidebarHeader className="justify-between">
                     {!collapsed ? (
                       <span className="inline-flex items-center gap-2 truncate type-sm font-semibold text-primary">
@@ -91,7 +91,7 @@ export function AppShellPage() {
                     <AppSidebarToggle />
                   </AppSidebarHeader>
 
-                  <AppSidebarContent>
+                  <AppSidebarContent aria-label="Preview workspace views">
                     <AppSidebarGroup label="Views">
                       {NAV_ITEMS.map((item) => {
                         const Icon = item.icon;
@@ -137,29 +137,31 @@ export function AppShellPage() {
                   </AppSidebarFooter>
                 </AppSidebar>
 
-                <AppMain>
-                  <header className="flex items-center justify-between gap-2 border-b border-subtle px-4 py-3">
-                    <div className="flex items-center gap-2">
-                      <AppSidebarToggle
-                        target="mobile"
-                        className="md:hidden"
-                      />
-                      <h2 className="type-sm font-semibold capitalize text-primary">
-                        {activeNav}
-                      </h2>
+                <AppMain asChild>
+                  <section aria-label="Preview workspace canvas">
+                    <header className="flex items-center justify-between gap-2 border-b border-subtle px-4 py-3">
+                      <div className="flex items-center gap-2">
+                        <AppSidebarToggle
+                          target="mobile"
+                          className="md:hidden"
+                        />
+                        <span className="type-sm font-semibold capitalize text-primary">
+                          {activeNav}
+                        </span>
+                      </div>
+                      <Badge variant="accent">Inset Canvas</Badge>
+                    </header>
+                    <div className="flex-1 p-5 space-y-2">
+                      <p className="type-sm font-medium text-primary">
+                        Active view: <span className="capitalize">{activeNav}</span>
+                      </p>
+                      <p className="max-w-md type-xs leading-relaxed text-secondary">
+                        When collapsed, each navigation item preserves its
+                        accessible label and displays a right-aligned Tooltip on
+                        hover or keyboard focus.
+                      </p>
                     </div>
-                    <Badge variant="accent">Inset Canvas</Badge>
-                  </header>
-                  <div className="flex-1 p-5 space-y-2">
-                    <p className="type-sm font-medium text-primary">
-                      Active view: <span className="capitalize">{activeNav}</span>
-                    </p>
-                    <p className="max-w-md type-xs leading-relaxed text-secondary">
-                      When collapsed, each navigation item preserves its
-                      accessible label and displays a right-aligned Tooltip on
-                      hover or keyboard focus.
-                    </p>
-                  </div>
+                  </section>
                 </AppMain>
               </AppShell>
             </div>

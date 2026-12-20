@@ -83,6 +83,7 @@ function ScaleRow({
           return (
             <button
               key={step}
+              type="button"
               onClick={() => copy(tokenName)}
               className="group relative h-16 flex-1 cursor-pointer transition-transform hover:z-10 hover:scale-y-110"
               style={
@@ -193,6 +194,7 @@ const SEMANTIC_GROUPS: readonly SemanticGroup[] = [
       "--bg-surface-active",
       "--bg-inverse",
       "--bg-overlay",
+      "--bg-scrim",
     ],
   },
   {
@@ -225,6 +227,7 @@ const SEMANTIC_GROUPS: readonly SemanticGroup[] = [
       "--border-strong",
       "--border-active",
       "--border-focus",
+      "--border-transparent",
     ],
   },
   {
@@ -232,6 +235,7 @@ const SEMANTIC_GROUPS: readonly SemanticGroup[] = [
     tokens: [
       "--btn-primary-bg",
       "--btn-primary-hover",
+      "--btn-primary-active",
       "--btn-primary-text",
       "--btn-primary-icon",
     ],
@@ -256,6 +260,10 @@ const SEMANTIC_GROUPS: readonly SemanticGroup[] = [
     ],
   },
   {
+    label: "Controls",
+    tokens: ["--control-thumb-bg"],
+  },
+  {
     label: "Inputs",
     tokens: [
       "--input-bg",
@@ -273,6 +281,7 @@ const SEMANTIC_GROUPS: readonly SemanticGroup[] = [
       "--accent-border",
       "--accent-solid",
       "--accent-solid-hover",
+      "--accent-foreground",
     ],
   },
   {
@@ -301,6 +310,7 @@ const SEMANTIC_GROUPS: readonly SemanticGroup[] = [
       "--danger-solid",
       "--danger-solid-hover",
       "--danger-text",
+      "--danger-foreground",
     ],
   },
 ];
@@ -359,6 +369,7 @@ function SemanticSwatch({
 
   return (
     <button
+      type="button"
       onClick={copy}
       className="flex items-center gap-3 rounded border border-subtle bg-surface px-3 py-2.5 text-left transition-colors hover:border-default hover:bg-surface-hover cursor-pointer"
     >
@@ -463,7 +474,7 @@ export function ColorsPage() {
 
       <DsSection
         title="Chromatic base scales"
-        description="Static OKLCH-derived scales for status and information colors."
+        description="Static OKLCH-derived solid and alpha scales (--blue-1..12 / --blue-a1..a12, --green-*, --amber-*, --red-*) for status and information roles."
       >
         <div className="space-y-6">
           <ChromaticScalePair
@@ -563,6 +574,16 @@ export function ColorsPage() {
                   />
                 ))}
               </div>
+              {group.label === "Controls" ? (
+                <p className="text-xs text-secondary">
+                  Paired with{" "}
+                  <code className="type-xs text-primary">
+                    --control-thumb-shadow
+                  </code>{" "}
+                  (<code className="type-xs">shadow-control-thumb</code>) for
+                  Switch and Slider thumbs.
+                </p>
+              ) : null}
             </div>
           ))}
         </div>

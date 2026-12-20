@@ -1,3 +1,5 @@
+"use client";
+
 import { MoreVertical, Star, Trash2 } from "lucide-react";
 
 import { DsSection } from "@/components/showcase/components/ds-section";
@@ -20,7 +22,7 @@ export function SelectorTilePage() {
 
       <DsSection
         title="States"
-        description="The tile toggles between a resting state with a hover highlight and an active state with the selection background."
+        description="The tile toggles between a resting state with a hover highlight and an active state with bg-accent-a3."
       >
         <DsShowcase title="Inactive" description="Default resting state. Hover reveals a subtle background.">
           <div className="w-56">
@@ -93,9 +95,9 @@ export function SelectorTilePage() {
 
       <DsSection
         title="Tile Icon Button"
-        description="A compact ghost icon button designed for use inside a selector tile. Uses size-8 with a 10px border radius to match the tile's inner rounding."
+        description="A compact ghost IconButton (size md) designed for use inside a selector tile, tracking var(--radius) to match the tile's rounding."
       >
-        <DsShowcase title="Variants" description="Any lucide icon can be slotted in. The button inherits window-muted text and brightens on hover.">
+        <DsShowcase title="Variants" description="Any lucide icon can be slotted in. The button uses text-secondary at rest and brightens to text-primary on hover.">
           <TileIconButton icon={MoreVertical} label="More options" />
           <TileIconButton icon={Trash2} label="Delete" />
           <TileIconButton icon={Star} label="Favorite" />
@@ -103,7 +105,7 @@ export function SelectorTilePage() {
       </DsSection>
 
       <DsSection title="Tokens">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -122,21 +124,21 @@ export function SelectorTilePage() {
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">var(--radius)</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
+                <td className="px-4 py-2 type-xs">text-primary / text-secondary</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Hover</td>
-                <td className="px-4 py-2 type-xs">gray-a3</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a3</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">var(--radius)</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
+                <td className="px-4 py-2 type-xs">text-primary / text-secondary</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Active</td>
-                <td className="px-4 py-2 type-xs">selection</td>
+                <td className="px-4 py-2 type-xs">bg-accent-a3</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">var(--radius)</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
+                <td className="px-4 py-2 type-xs">text-primary / text-secondary</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary" rowSpan={2}>TileIconButton</td>
@@ -144,14 +146,14 @@ export function SelectorTilePage() {
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">var(--radius)</td>
-                <td className="px-4 py-2 type-xs">window-muted</td>
+                <td className="px-4 py-2 type-xs">text-secondary</td>
               </tr>
               <tr>
                 <td className="px-4 py-2 text-xs">Hover</td>
-                <td className="px-4 py-2 type-xs">gray-a3</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a3</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">var(--radius)</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
+                <td className="px-4 py-2 type-xs">text-primary</td>
               </tr>
             </tbody>
           </table>
@@ -159,7 +161,7 @@ export function SelectorTilePage() {
       </DsSection>
 
       <DsSection title="Props — Selector Tile">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -189,6 +191,16 @@ export function SelectorTilePage() {
                 <td className="px-4 py-2 type-xs">AriaAttributes[&quot;aria-current&quot;]</td>
                 <td className="px-4 py-2 type-xs">undefined</td>
               </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">onSelect</td>
+                <td className="px-4 py-2 type-xs">() =&gt; void</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
+              </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">selectAriaLabel</td>
+                <td className="px-4 py-2 type-xs">string</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
+              </tr>
               <tr>
                 <td className="px-4 py-2 type-xs text-primary">action</td>
                 <td className="px-4 py-2 type-xs">ReactNode</td>
@@ -200,7 +212,7 @@ export function SelectorTilePage() {
       </DsSection>
 
       <DsSection title="Props — Tile Icon Button">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
