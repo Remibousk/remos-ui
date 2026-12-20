@@ -82,7 +82,7 @@ export function FieldLabelPage() {
           description="Use FieldLabel, FieldControl, FieldDescription, and FieldError to wire custom or native controls."
         >
           <div className="w-full max-w-md">
-            <Field required error="Handle must be at least 3 characters.">
+            <Field required invalid>
               <FieldLabel>Workspace handle</FieldLabel>
               <FieldControl>
                 <input
@@ -92,19 +92,15 @@ export function FieldLabelPage() {
                 />
               </FieldControl>
               <FieldDescription>Lowercase letters and hyphens only.</FieldDescription>
-              <FieldError />
+              <FieldError>Handle must be at least 3 characters.</FieldError>
             </Field>
           </div>
         </DsShowcase>
 
         <DsShowcase title="Standalone Label">
           <div className="flex flex-wrap items-center gap-6">
-            <Label htmlFor="demo-label-req" required>
-              Required label
-            </Label>
-            <Label htmlFor="demo-label-dis" disabled>
-              Disabled label
-            </Label>
+            <Label required>Required label</Label>
+            <Label disabled>Disabled label</Label>
           </div>
         </DsShowcase>
       </DsSection>

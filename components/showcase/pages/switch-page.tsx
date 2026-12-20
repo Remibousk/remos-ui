@@ -79,7 +79,7 @@ export function SwitchPage() {
       </DsSection>
 
       <DsSection title="Tokens">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -92,7 +92,7 @@ export function SwitchPage() {
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary" rowSpan={3}>Track</td>
                 <td className="px-4 py-2 text-xs">Checked</td>
-                <td className="px-4 py-2 type-xs">bg-accent (var(--accent-solid))</td>
+                <td className="px-4 py-2 type-xs">bg-accent-solid (var(--accent-solid))</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Unchecked</td>
@@ -110,7 +110,7 @@ export function SwitchPage() {
               <tr>
                 <td className="px-4 py-2 text-xs text-primary">Focus</td>
                 <td className="px-4 py-2 text-xs">Keyboard</td>
-                <td className="px-4 py-2 type-xs">ring-accent/60 offset var(--bg-window)</td>
+                <td className="px-4 py-2 type-xs">ring-2 ring-focus ring-offset-2 offset var(--bg-window)</td>
               </tr>
             </tbody>
           </table>
@@ -118,7 +118,7 @@ export function SwitchPage() {
       </DsSection>
 
       <DsSection title="Props">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">

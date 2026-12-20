@@ -65,6 +65,7 @@ function CopyableToken({ token }: { token: string }) {
 
   return (
     <button
+      type="button"
       onClick={copy}
       className="rounded-md border border-subtle bg-gray-a2 px-2 py-1 type-xs text-secondary transition-colors hover:border-default hover:text-primary"
     >

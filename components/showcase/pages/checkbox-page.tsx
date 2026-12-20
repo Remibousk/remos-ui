@@ -95,7 +95,7 @@ export function CheckboxPage() {
 
       <DsSection title="Sizes">
         <DsShowcase>
-          <div className="flex items-center gap-6">
+          <div className="flex flex-wrap items-center gap-6">
             <div className="flex items-center gap-2">
               <Checkbox id="cb-sm" size="sm" defaultChecked />
               <Label htmlFor="cb-sm">Small (16px)</Label>

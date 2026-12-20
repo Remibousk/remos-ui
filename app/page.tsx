@@ -1,5 +1,13 @@
-import { ShowcaseApp } from "@/components/showcase/showcase-app";
+import type { Metadata } from "next";
 
-export default function Home() {
-  return <ShowcaseApp />;
+import { IntroductionPage } from "@/components/showcase/pages/introduction";
+
+export const metadata: Metadata = {
+  title: "RemOS UI — Design System",
+  description:
+    "A portable two-tier design token system, runtime theme engine, and Tailwind v4 + Radix component primitives.",
+};
+
+export default function HomePage() {
+  return <IntroductionPage />;
 }

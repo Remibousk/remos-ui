@@ -113,7 +113,7 @@ export function SliderPage() {
               </span>
             </div>
             <Slider
-              aria-label="Brightness range"
+              thumbLabels={["Minimum brightness", "Maximum brightness"]}
               min={0}
               max={100}
               step={1}
@@ -183,7 +183,7 @@ export function SliderPage() {
       </DsSection>
 
       <DsSection title="Tokens">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -202,7 +202,7 @@ export function SliderPage() {
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Filled range</td>
-                <td className="px-4 py-2 type-xs">bg-accent (var(--accent-solid))</td>
+                <td className="px-4 py-2 type-xs">bg-accent-solid (var(--accent-solid))</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs text-primary" rowSpan={3}>
@@ -220,7 +220,7 @@ export function SliderPage() {
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Focus (keyboard)</td>
                 <td className="px-4 py-2 type-xs">
-                  ring-accent/60 offset var(--bg-window)
+                  ring-2 ring-focus ring-offset-2 offset var(--bg-window)
                 </td>
               </tr>
               <tr>
@@ -234,7 +234,7 @@ export function SliderPage() {
       </DsSection>
 
       <DsSection title="Sizing">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -260,7 +260,7 @@ export function SliderPage() {
       </DsSection>
 
       <DsSection title="Props">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -315,10 +315,15 @@ export function SliderPage() {
                 <td className="px-4 py-2 type-xs">&quot;horizontal&quot; | &quot;vertical&quot;</td>
                 <td className="px-4 py-2 type-xs">&quot;horizontal&quot;</td>
               </tr>
+              <tr className="border-b border-subtle/50">
+                <td className="px-4 py-2 type-xs text-primary">thumbLabels</td>
+                <td className="px-4 py-2 type-xs">string[]</td>
+                <td className="px-4 py-2 type-xs">undefined</td>
+              </tr>
               <tr>
-                <td className="px-4 py-2 type-xs text-primary">aria-label</td>
+                <td className="px-4 py-2 type-xs text-primary">aria-label / aria-labelledby</td>
                 <td className="px-4 py-2 type-xs">string</td>
-                <td className="px-4 py-2 type-xs">required if no visible label</td>
+                <td className="px-4 py-2 type-xs">forwarded to each Thumb</td>
               </tr>
             </tbody>
           </table>
@@ -343,16 +348,20 @@ export function SliderPage() {
             Always pass{" "}
             <code className="rounded bg-gray-a3 px-1.5 py-0.5 type-xs text-accent">
               aria-label
-            </code>{" "}
-            (or{" "}
+            </code>
+            ,{" "}
             <code className="rounded bg-gray-a3 px-1.5 py-0.5 type-xs text-accent">
               aria-labelledby
             </code>
-            ) — the visual label sits next to the slider, not on a wrapping{" "}
+            , or per-thumb{" "}
             <code className="rounded bg-gray-a3 px-1.5 py-0.5 type-xs text-accent">
-              &lt;label&gt;
-            </code>
-            .
+              thumbLabels
+            </code>{" "}
+            for multi-thumb ranges — labels are attached directly to each{" "}
+            <code className="rounded bg-gray-a3 px-1.5 py-0.5 type-xs text-accent">
+              Thumb
+            </code>{" "}
+            rather than the root container.
           </li>
           <li>
             Touch targets meet 24×24 minimums in both sizes (the slider root

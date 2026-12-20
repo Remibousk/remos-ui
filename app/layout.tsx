@@ -10,6 +10,7 @@ import type { ReactNode } from "react";
 import "@/app/globals.css";
 
 import { gtWalsheim } from "@remoui/gt-walsheim";
+import { ShowcaseShell } from "@/components/showcase/showcase-shell";
 import { ThemeProvider } from "@/lib/theme/use-theme";
 import { getThemeInitScript, getThemeLookPreset } from "@/lib/theme/script";
 
@@ -76,7 +77,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>
         <ThemeProvider defaultTheme={SHOWCASE_DEFAULT_THEME}>
-          {children}
+          <ShowcaseShell>{children}</ShowcaseShell>
         </ThemeProvider>
       </body>
     </html>

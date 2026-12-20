@@ -33,7 +33,7 @@ export function TabsPage() {
       >
         <DsShowcase title="Medium (Default)">
           <Tabs defaultValue="overview" className="w-full">
-            <TabsList>
+            <TabsList className="max-w-full overflow-x-auto">
               <TabsTrigger value="overview">
                 <Layers aria-hidden="true" className="size-3.5" />
                 Overview

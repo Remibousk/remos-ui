@@ -112,8 +112,8 @@ export function ColorSwatchPickerPage() {
         description="Pass any array of ColorSwatchOption entries to adapt the picker to statuses, labels, or brand palettes."
       >
         <DsShowcase title="Semantic Status Palette">
-          <div className="flex items-center gap-4">
-            <div className="w-56">
+          <div className="flex flex-wrap items-center gap-4">
+            <div className="w-full max-w-56">
               <ColorSwatchPicker
                 options={STATUS_SWATCHES}
                 value={statusColor}

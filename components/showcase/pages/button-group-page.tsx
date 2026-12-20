@@ -101,7 +101,7 @@ export function ButtonGroupPage() {
       </DsSection>
 
       <DsSection title="Tokens">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -120,7 +120,7 @@ export function ButtonGroupPage() {
                 <td className="px-4 py-2 text-xs">Resting</td>
                 <td className="px-4 py-2 type-xs">bg-gray-a2</td>
                 <td className="px-4 py-2 type-xs">border-subtle</td>
-                <td className="px-4 py-2 type-xs">10px</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
                 <td className="px-4 py-2 type-xs">—</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
@@ -129,16 +129,16 @@ export function ButtonGroupPage() {
                 <td className="px-4 py-2 text-xs">Resting</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
-                <td className="px-4 py-2 type-xs">8px</td>
-                <td className="px-4 py-2 type-xs">window-muted</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-secondary</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr className="border-b border-subtle/50">
                 <td className="px-4 py-2 text-xs">Hover</td>
-                <td className="px-4 py-2 type-xs">white/[0.04]</td>
+                <td className="px-4 py-2 type-xs">bg-gray-a3</td>
                 <td className="px-4 py-2 type-xs">transparent</td>
-                <td className="px-4 py-2 type-xs">8px</td>
-                <td className="px-4 py-2 type-xs">window-foreground</td>
+                <td className="px-4 py-2 type-xs">var(--radius)</td>
+                <td className="px-4 py-2 type-xs">text-primary</td>
                 <td className="px-4 py-2 type-xs">none</td>
               </tr>
               <tr>
@@ -155,7 +155,7 @@ export function ButtonGroupPage() {
       </DsSection>
 
       <DsSection title="Props">
-        <div className="overflow-hidden rounded-window border border-subtle">
+        <div className="overflow-x-auto rounded-window border border-subtle">
           <table className="w-full text-left text-sm">
             <thead>
               <tr className="border-b border-subtle bg-gray-a2">
@@ -190,7 +190,7 @@ export function ButtonGroupPage() {
                   options
                 </td>
                 <td className="px-4 py-2 type-xs">
-                  ButtonGroupOption&lt;T&gt;[]
+                  ButtonGroupOption&lt;T&gt;[] (value, label, icon?, disabled?, aria-label?)
                 </td>
                 <td className="px-4 py-2 type-xs">—</td>
               </tr>
@@ -205,7 +205,7 @@ export function ButtonGroupPage() {
               </tr>
               <tr>
                 <td className="px-4 py-2 type-xs text-primary">
-                  ariaLabel
+                  ariaLabel / aria-label
                 </td>
                 <td className="px-4 py-2 type-xs">string</td>
                 <td className="px-4 py-2 type-xs">—</td>
