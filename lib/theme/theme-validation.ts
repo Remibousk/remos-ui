@@ -14,8 +14,21 @@ import {
   type RadiusPresetId,
   type ThemeAccent,
   type ThemeMode,
+  type ThemeNeutral,
   type ThemeSettings,
 } from "./theme-customization";
+
+/**
+ * A full or partial `ThemeSettings`, used for an app-level default theme.
+ * Missing (or invalid) fields fall back to `DEFAULT_THEME_SETTINGS`, and
+ * `neutral` can set just one side, e.g. `{ neutral: { darkPaletteId: "forest" } }`.
+ *
+ * In System appearance, the light look uses `neutral.lightPaletteId` and the
+ * dark look uses `neutral.darkPaletteId`; accent, font and radius are shared.
+ */
+export type ThemeSettingsInput = Partial<Omit<ThemeSettings, "neutral">> & {
+  neutral?: Partial<ThemeNeutral>;
+};
 
 const RECOGNIZED_THEME_KEYS = ["mode", "accent", "neutral", "font", "radius"] as const;
 
@@ -123,14 +136,36 @@ export function sanitizeThemeSettings(
   };
 }
 
-export function parseStoredTheme(raw: string | null): ThemeSettings | null {
+/**
+ * Resolves an app-level default theme (full or partial) into complete,
+ * validated `ThemeSettings`. Invalid or missing fields fall back to
+ * `DEFAULT_THEME_SETTINGS`. Pass the same value to `getThemeInitScript({
+ * defaultTheme })` and `<ThemeProvider defaultTheme>` so the pre-paint script
+ * and the React store agree.
+ */
+export function resolveDefaultTheme(
+  defaultTheme?: ThemeSettingsInput | null,
+): ThemeSettings {
+  if (!defaultTheme) return DEFAULT_THEME_SETTINGS;
+  return sanitizeThemeSettings(defaultTheme, DEFAULT_THEME_SETTINGS);
+}
+
+/**
+ * Parses a persisted theme. Fields missing from (or invalid in) the stored
+ * object are filled from `fallback`, which should be the app's resolved
+ * default theme.
+ */
+export function parseStoredTheme(
+  raw: string | null,
+  fallback: ThemeSettings = DEFAULT_THEME_SETTINGS,
+): ThemeSettings | null {
   if (!raw) return null;
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!isRecord(parsed)) return null;
     const hasKnownKey = RECOGNIZED_THEME_KEYS.some((key) => key in parsed);
     if (!hasKnownKey) return null;
-    return sanitizeThemeSettings(parsed, DEFAULT_THEME_SETTINGS);
+    return sanitizeThemeSettings(parsed, fallback);
   } catch {
     return null;
   }

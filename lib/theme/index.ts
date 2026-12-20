@@ -13,5 +13,6 @@ export {
   useResolvedThemeAppearance,
   useSettings,
   useTheme,
+  type ThemeProviderProps,
   type UseThemeResult,
 } from "./use-theme";

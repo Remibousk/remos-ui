@@ -49,48 +49,68 @@ defaults — without duplicating `@import "tailwindcss"` or showcase-only rules.
 
 Import server-safe helpers from **`@remos/ui/theme/script`** (no `"use client"`)
 and wrap your app with **`ThemeProvider`** from **`@remos/ui/theme`** (client
-module):
+module). Define your app's default theme once and pass it to both:
 
 ```tsx
+// app/layout.tsx (Server Component)
 import type { ReactNode } from "react";
 import "./globals.css";
 
 import { ThemeProvider } from "@remos/ui/theme";
 import {
-  DEFAULT_THEME_SETTINGS,
   getThemeInitScript,
-  resolveThemeAppearance,
-  resolveThemeCssVars,
+  getThemeLookPreset,
+  type ThemeSettingsInput,
 } from "@remos/ui/theme/script";
 
-export default function RootLayout({ children }: { children: ReactNode }) {
-  const appearance = resolveThemeAppearance(DEFAULT_THEME_SETTINGS);
-  const themeStyles = {
-    ...resolveThemeCssVars(DEFAULT_THEME_SETTINGS, appearance),
-    colorScheme: appearance,
-  };
+// Follow the OS: Morning Press (Paper + Coral) in light, Forest in dark.
+const defaultTheme: ThemeSettingsInput = {
+  ...getThemeLookPreset("morning-press").settings,
+  mode: "system",
+  neutral: { lightPaletteId: "paper", darkPaletteId: "forest" },
+};
 
+export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={appearance === "dark" ? "dark" : undefined}
-      style={themeStyles}
-      data-theme-mode={DEFAULT_THEME_SETTINGS.mode}
-      data-theme-appearance={appearance}
-      suppressHydrationWarning
-    >
+    <html lang="en" suppressHydrationWarning>
       <head>
         <script
-          dangerouslySetInnerHTML={{ __html: getThemeInitScript() }}
+          dangerouslySetInnerHTML={{
+            __html: getThemeInitScript({ defaultTheme }),
+          }}
         />
       </head>
       <body>
-        <ThemeProvider>{children}</ThemeProvider>
+        <ThemeProvider defaultTheme={defaultTheme}>{children}</ThemeProvider>
       </body>
     </html>
   );
 }
 ```
+
+How the default theme behaves:
+
+- **`defaultTheme` is optional** and can be a full or partial `ThemeSettings`
+  (`ThemeSettingsInput`). Missing or invalid fields fall back to
+  `DEFAULT_THEME_SETTINGS` (Light, Paper / Forest, Coral, Inter, Medium).
+  Without it, both the script and the provider use `DEFAULT_THEME_SETTINGS`.
+- **System appearance** resolves through `prefers-color-scheme`. The light look
+  uses `neutral.lightPaletteId` and the dark look uses `neutral.darkPaletteId`;
+  accent, font and radius are shared.
+- **It applies only while nothing valid is stored**, and it is never written to
+  storage. Storage changes only when the user calls `setTheme` (for example via
+  `ThemeSwitcherControls`). Users who never change the theme pick up a new
+  default on their next visit.
+- **Pass the same value to both.** The blocking script sets `.dark`,
+  `data-theme-mode`, `data-theme-appearance`, `color-scheme` and the theme's CSS
+  vars on `<html>` before first paint. `ThemeProvider`'s store starts from the
+  same resolution (stored theme, else `defaultTheme`, with System resolved
+  through `matchMedia`), so it never repaints a different mode.
+- **Hydration-safe.** During SSR and the hydration pass, `useTheme()` /
+  `useSettings()` return `defaultTheme` (and `"light"` for a System
+  `resolvedAppearance`), so markup always matches the server. React re-renders
+  with the real client values right after hydrating. Keep
+  `suppressHydrationWarning` on `<html>`: the script adds attributes to it.
 
 ### 4. Use primitives and theme hooks
 
@@ -128,8 +148,8 @@ export function ThemeToolbar() {
 | Entrypoint | RSC Boundary | Contents |
 |---|---|---|
 | `@remos/ui` | `"use client"` | All 9 UI primitives + prop/variant types, `ThemeSwitcherControls`, `useThemeSwitcherControls`, `cn` |
-| `@remos/ui/theme` | `"use client"` | `ThemeProvider`, `useTheme`, `useSettings`, `useResolvedThemeAppearance`, `setTheme`, plus all presets, palettes, scale generators, and validation helpers |
-| `@remos/ui/theme/script` | Server-safe (no `"use client"`) | `getThemeInitScript`, `buildThemeVarsCachePayload`, `THEME_STORAGE_KEY`, `THEME_VARS_CACHE_KEY`, `DEFAULT_THEME_SETTINGS`, `THEME_PRESETS`, `resolveThemeCssVars`, `resolveThemeAppearance`, category & OKLCH helpers, validation helpers |
+| `@remos/ui/theme` | `"use client"` | `ThemeProvider` (with optional `defaultTheme`), `useTheme`, `useSettings`, `useResolvedThemeAppearance`, `setTheme`, plus all presets, palettes, scale generators, and validation helpers |
+| `@remos/ui/theme/script` | Server-safe (no `"use client"`) | `getThemeInitScript` (with optional `defaultTheme`), `resolveDefaultTheme`, `ThemeSettingsInput`, `buildThemeVarsCachePayload`, `THEME_STORAGE_KEY`, `THEME_VARS_CACHE_KEY`, `DEFAULT_THEME_SETTINGS`, `THEME_PRESETS`, `resolveThemeCssVars`, `resolveThemeAppearance`, category & OKLCH helpers, validation helpers |
 | `@remos/ui/styles.css` | CSS | Two-tier tokens, `@custom-variant dark`, `@theme inline`, elevation/type utilities, and `@layer base` |
 
 ## Repository layout
@@ -139,7 +159,7 @@ styles/
   remos-ui.css             Single source of truth for design-system CSS (shipped as dist/styles.css)
 app/
   globals.css              Showcase stylesheet importing tailwindcss + ../styles/remos-ui.css
-  layout.tsx               Loads fonts, seeds default theme, wraps ThemeProvider
+  layout.tsx               Loads fonts, runs the pre-paint script, wraps ThemeProvider with the default theme
   page.tsx                 Renders the docs showcase
 lib/
   entry-ui.ts              Top-level @remos/ui barrel (primitives + ThemeSwitcherControls + cn)
