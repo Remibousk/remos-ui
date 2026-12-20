@@ -86,6 +86,18 @@ describe("@remos/ui package build smoke tests", () => {
       "AlertDescription",
       "AlertActions",
       "alertVariants",
+      // AlertDialog
+      "AlertDialog",
+      "AlertDialogTrigger",
+      "AlertDialogPortal",
+      "AlertDialogOverlay",
+      "AlertDialogContent",
+      "AlertDialogHeader",
+      "AlertDialogTitle",
+      "AlertDialogDescription",
+      "AlertDialogFooter",
+      "AlertDialogAction",
+      "AlertDialogCancel",
       // Badge & Chip
       "Badge",
       "badgeVariants",
@@ -109,6 +121,25 @@ describe("@remos/ui package build smoke tests", () => {
       // Checkbox
       "Checkbox",
       "checkboxVariants",
+      // Collapsible
+      "Collapsible",
+      "CollapsibleTrigger",
+      "CollapsibleContent",
+      // ConfirmDialog
+      "ConfirmDialog",
+      // Dialog
+      "Dialog",
+      "DialogTrigger",
+      "DialogPortal",
+      "DialogClose",
+      "DialogOverlay",
+      "DialogContent",
+      "DialogHeader",
+      "DialogTitle",
+      "DialogDescription",
+      "DialogBody",
+      "DialogFooter",
+      "dialogContentVariants",
       // DropdownMenu
       "DropdownMenu",
       "DropdownMenuTrigger",
@@ -125,6 +156,9 @@ describe("@remos/ui package build smoke tests", () => {
       "DropdownMenuSubContent",
       "DropdownMenuSubTrigger",
       "DropdownMenuRadioGroup",
+      // EmptyState
+      "EmptyState",
+      "emptyStateVariants",
       // Field & Label
       "Field",
       "FieldLabel",
@@ -143,6 +177,13 @@ describe("@remos/ui package build smoke tests", () => {
       "Textarea",
       "textareaVariants",
       "SearchInput",
+      // Popover
+      "Popover",
+      "PopoverTrigger",
+      "PopoverAnchor",
+      "PopoverPortal",
+      "PopoverContent",
+      "PopoverClose",
       // Select
       "Select",
       "SelectGroup",
@@ -171,6 +212,13 @@ describe("@remos/ui package build smoke tests", () => {
       "spinnerVariants",
       // Switch
       "Switch",
+      // Tabs
+      "Tabs",
+      "TabsList",
+      "TabsTrigger",
+      "TabsContent",
+      "tabsListVariants",
+      "tabsTriggerVariants",
       // Tooltip
       "TooltipProvider",
       "Tooltip",
@@ -205,6 +253,21 @@ describe("@remos/ui package build smoke tests", () => {
       "TooltipProps",
       "SkeletonProps",
       "SkeletonTextProps",
+      "DialogProps",
+      "DialogContentProps",
+      "AlertDialogProps",
+      "AlertDialogContentProps",
+      "ConfirmDialogProps",
+      "ConfirmDialogTone",
+      "PopoverProps",
+      "PopoverContentProps",
+      "TabsProps",
+      "TabsListProps",
+      "TabsTriggerProps",
+      "CollapsibleProps",
+      "CollapsibleContentProps",
+      "EmptyStateProps",
+      "EmptyStateSize",
     ];
 
     for (const typeName of expectedTypeDeclarations) {
@@ -339,6 +402,8 @@ describe("@remos/ui package build smoke tests", () => {
     expect(distCss).toContain("--gray-1:");
     expect(distCss).toContain("--accent-9:");
     expect(distCss).toContain("--bg-surface:");
+    expect(distCss).toContain("--bg-scrim:");
+    expect(distCss).toContain("--background-color-scrim:");
     expect(distCss).toContain("--category-purple:");
     expect(distCss).toContain("@utility elevation-4");
 
