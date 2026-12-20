@@ -7,6 +7,8 @@ import {
   getNeutralPalette,
   getNeutralSurfaces,
   getRadiusPreset,
+  type NeutralSurfaces,
+  type RadiusPreset,
 } from "@/lib/theme/theme-customization";
 import {
   THEME_LOOK_PRESETS,
@@ -16,11 +18,14 @@ import {
 } from "@/lib/theme/theme-presets";
 import { cn } from "@/lib/utils";
 
-const DARK_PRESETS = THEME_LOOK_PRESETS.filter(
-  (preset) => preset.appearance === "dark",
+const SYSTEM_PRESETS = THEME_LOOK_PRESETS.filter(
+  (preset) => preset.appearance === "system",
 );
 const LIGHT_PRESETS = THEME_LOOK_PRESETS.filter(
   (preset) => preset.appearance === "light",
+);
+const DARK_PRESETS = THEME_LOOK_PRESETS.filter(
+  (preset) => preset.appearance === "dark",
 );
 
 export function PresetsPage() {
@@ -41,11 +46,11 @@ export function PresetsPage() {
       </div>
 
       <DsSection
-        title="Dark"
-        description="Night looks. Velvet Folio is the remibousk.com rebuild."
+        title="System"
+        description="Paired day and night looks that follow your OS appearance. Morning Press / Forest is the default RemOS look."
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {DARK_PRESETS.map((preset) => (
+          {SYSTEM_PRESETS.map((preset) => (
             <PresetCard
               key={preset.id}
               preset={preset}
@@ -68,6 +73,75 @@ export function PresetsPage() {
           ))}
         </div>
       </DsSection>
+
+      <DsSection
+        title="Dark"
+        description="Night looks. Velvet Folio is the remibousk.com rebuild."
+      >
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {DARK_PRESETS.map((preset) => (
+            <PresetCard
+              key={preset.id}
+              preset={preset}
+              active={active?.id === preset.id}
+              onSelect={() => setTheme(preset.settings)}
+            />
+          ))}
+        </div>
+      </DsSection>
+    </div>
+  );
+}
+
+function PresetPreviewWindow({
+  surfaces,
+  accent,
+  radius,
+  compact = false,
+}: {
+  surfaces: NeutralSurfaces;
+  accent: string;
+  radius: RadiusPreset;
+  compact?: boolean;
+}) {
+  return (
+    <div
+      className="relative h-20 overflow-hidden"
+      style={{ background: surfaces.desktop }}
+    >
+      <div
+        className={cn(
+          "absolute top-4 h-14 border",
+          compact ? "inset-x-2.5" : "inset-x-4",
+        )}
+        style={{
+          background: surfaces.window,
+          borderColor: surfaces.windowBorderStrong,
+          borderRadius: radius.window,
+        }}
+      >
+        <div
+          className={cn(
+            "absolute left-3 top-2.5 h-1.5 rounded-full",
+            compact ? "w-8" : "w-10",
+          )}
+          style={{ background: surfaces.windowForeground, opacity: 0.85 }}
+        />
+        <div
+          className={cn(
+            "absolute left-3 top-5 h-1 rounded-full",
+            compact ? "w-12" : "w-16",
+          )}
+          style={{ background: surfaces.windowMuted, opacity: 0.7 }}
+        />
+        <div
+          className="absolute bottom-2.5 right-2.5 size-4"
+          style={{
+            background: accent,
+            borderRadius: radius.component,
+          }}
+        />
+      </div>
     </div>
   );
 }
@@ -81,71 +155,76 @@ function PresetCard({
   active: boolean;
   onSelect: () => void;
 }) {
-  const palette = getNeutralPalette(preset.settings.neutral, preset.appearance);
-  const surfaces = getNeutralSurfaces(palette);
   const accent = getThemeLookPresetSwatch(preset);
   const font = getFontPreset(preset.settings.font.presetId);
   const radius = getRadiusPreset(preset.settings.radius.presetId);
 
+  const lightPalette = getNeutralPalette(preset.settings.neutral, "light");
+  const darkPalette = getNeutralPalette(preset.settings.neutral, "dark");
+  const singlePalette =
+    preset.appearance === "system"
+      ? null
+      : getNeutralPalette(preset.settings.neutral, preset.appearance);
+
+  const paletteMeta =
+    singlePalette === null
+      ? `${lightPalette.label} / ${darkPalette.label}`
+      : singlePalette.label;
+
   return (
     <button
       type="button"
+      aria-pressed={active}
+      data-testid={`preset-card-${preset.id}`}
       onClick={onSelect}
       className={cn(
-        "flex flex-col overflow-hidden rounded-window border text-left transition-colors",
+        "flex flex-col overflow-hidden rounded-window border text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus",
         active
           ? "border-accent bg-accent/5"
           : "border-subtle bg-surface/60 hover:border-accent/60 hover:bg-gray-a3",
       )}
     >
-      <div
-        className="relative h-20 overflow-hidden"
-        style={{ background: surfaces.desktop }}
-      >
-        <div
-          className="absolute inset-x-4 top-4 h-14 border"
-          style={{
-            background: surfaces.window,
-            borderColor: surfaces.windowBorderStrong,
-            borderRadius: radius.window,
-          }}
-        >
-          <div
-            className="absolute left-3 top-2.5 h-1.5 w-10 rounded-full"
-            style={{ background: surfaces.windowForeground, opacity: 0.85 }}
+      {singlePalette === null ? (
+        <div className="grid grid-cols-2 divide-x divide-subtle/60">
+          <PresetPreviewWindow
+            surfaces={getNeutralSurfaces(lightPalette)}
+            accent={accent}
+            radius={radius}
+            compact
           />
-          <div
-            className="absolute left-3 top-5 h-1 w-16 rounded-full"
-            style={{ background: surfaces.windowMuted, opacity: 0.7 }}
-          />
-          <div
-            className="absolute bottom-2.5 right-2.5 size-4"
-            style={{
-              background: accent,
-              borderRadius: radius.component,
-            }}
+          <PresetPreviewWindow
+            surfaces={getNeutralSurfaces(darkPalette)}
+            accent={accent}
+            radius={radius}
+            compact
           />
         </div>
-      </div>
-      <div className="flex flex-col gap-1.5 px-4 py-3">
-        <div className="flex items-baseline gap-2">
-          <h3
+      ) : (
+        <PresetPreviewWindow
+          surfaces={getNeutralSurfaces(singlePalette)}
+          accent={accent}
+          radius={radius}
+        />
+      )}
+      <span className="flex flex-col gap-1.5 px-4 py-3">
+        <span className="flex items-baseline gap-2">
+          <span
             className="text-sm font-medium text-primary"
             style={{ fontFamily: `${font.cssVar}, ${font.fallback}` }}
           >
             {preset.name}
-          </h3>
+          </span>
           {active ? (
             <span className="type-2xs text-accent">Active</span>
           ) : null}
-        </div>
-        <p className="text-xs leading-relaxed text-secondary">
+        </span>
+        <span className="text-xs leading-relaxed text-secondary">
           {preset.description}
-        </p>
-        <p className="type-2xs text-tertiary">
-          {palette.label} · {font.label} · {radius.label}
-        </p>
-      </div>
+        </span>
+        <span className="type-2xs text-tertiary">
+          {paletteMeta} · {font.label} · {radius.label}
+        </span>
+      </span>
     </button>
   );
 }

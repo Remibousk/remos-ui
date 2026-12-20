@@ -60,15 +60,10 @@ import { ThemeProvider } from "@remos/ui/theme";
 import {
   getThemeInitScript,
   getThemeLookPreset,
-  type ThemeSettingsInput,
 } from "@remos/ui/theme/script";
 
 // Follow the OS: Morning Press (Paper + Coral) in light, Forest in dark.
-const defaultTheme: ThemeSettingsInput = {
-  ...getThemeLookPreset("morning-press").settings,
-  mode: "system",
-  neutral: { lightPaletteId: "paper", darkPaletteId: "forest" },
-};
+const defaultTheme = getThemeLookPreset("morning-press-forest").settings;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
